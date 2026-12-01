@@ -1,0 +1,361 @@
+import { StyleSheet, Text, TouchableOpacity, View, Image, ScrollView } from "react-native";
+import React, { useEffect, useState } from "react";
+import { s, vs } from "react-native-size-matters";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import Entypo from "@expo/vector-icons/Entypo";
+import Feather from '@expo/vector-icons/Feather';
+
+const OrderStatus = () => {
+  const orderNum = "#DSZABTGY";
+  const orderTime = "8:33 PM";
+
+  const steps = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }];
+  const [activeStep, setActiveStep] = useState(1);
+
+  const statusInfo = [
+    {
+      label: "Order confirmed",
+      desc: "The restaurant has received your order.",
+    },
+    {
+      label: "Preparing your food",
+      desc: "The kitchen is cooking your meal fresh.",
+    },
+    { label: "On the way", desc: "Your courier is heading to you." },
+    { label: "Delivered", desc: "Enjoy your meal!" },
+    {},
+  ];
+  const [curStatus, setStatus] = useState(0); //idx
+
+  useEffect(()=>{
+    const interval = setInterval(() => {
+        setActiveStep(activeStep+1);
+        setStatus(curStatus+1);
+    }, 5000);
+    const timeout = setTimeout(() => {
+        clearInterval(interval);
+    }, 25000);
+    return () => {
+        clearInterval(interval);
+        clearTimeout(timeout);
+    }
+  }, [activeStep, curStatus])
+
+  const RestaurantName = "Forno Rosso";
+  const orderInfo = [
+    {quantity:1, productName:"Margherita", price:"14.00"},
+    {quantity:1, productName:"Diavola", price:"16.50"},
+    {quantity:1, productName:"Garlic Knots", price:"6.00"},
+    {quantity:1, productName:"San Pellegrino", price:"3.50"},
+  ]
+  var totalPrice = 0;
+  orderInfo.map((el)=>{
+    totalPrice+=parseFloat(el.price);
+  })
+
+  const userAddress = "221 Harbor St.Apt 4B"
+  return (
+    <ScrollView style={styles.cont}>
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.iconCont}>
+          <Ionicons name="arrow-back" size={24} color="black" />
+        </TouchableOpacity>
+        <Text style={styles.title}>Order {orderNum}</Text>
+      </View>
+      <View style={styles.divider}></View>
+
+      <View style={styles.cont2}>
+        <View style={styles.topBox}>
+          <Text
+            style={{
+              fontSize: s(14),
+              color: "#f7f7f7c4",
+              fontWeight: 500,
+              marginTop: s(5),
+            }}
+          >
+            {curStatus<3&&"Estimated Arrival" || curStatus>=3&&"Delivered"}
+          </Text>
+          <Text style={{ color: "white", fontSize: s(45), fontWeight: 800 }}>
+            {curStatus<3&&orderTime || curStatus>=3&&"Enjoy!"}
+          </Text>
+          <Text
+            style={{
+              fontSize: s(14),
+              color: "#FFC928",
+              fontWeight: 600,
+              marginBottom: s(18),
+            }}
+          >
+            {curStatus<=3? statusInfo[curStatus].label : "Delivered"}
+          </Text>
+          <View
+            style={{ flexDirection: "row", justifyContent: "space-between" }}
+          >
+            {steps.map((el, idx) => {
+              const isActive = el.id <= activeStep;
+              return (
+                <View
+                  key={idx}
+                  style={[
+                    styles.step,
+                    isActive && styles.activeStep,
+                    !isActive && styles.inActiveStep,
+                  ]}
+                ></View>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={{marginBottom:s(20)}}>
+          {statusInfo.map((el, idx) => {
+            if (idx < 4)
+              return (
+                <View style={{ flexDirection: "row" }} key={idx}>
+                  <View style={styles.circleCont}>
+                    <View
+                      style={[
+                        styles.circle,
+                        curStatus == idx && styles.activeCircle,
+                        idx > curStatus && styles.inActiveCircle,
+                        idx < curStatus && styles.pastCircle,
+                      ]}
+                    >
+                      {idx >= curStatus && (
+                        <View
+                          style={[
+                            styles.innerCircle,
+                            curStatus == idx && styles.activeInner,
+                            idx > curStatus && styles.inActiveinner,
+                          ]}
+                        />
+                      )}
+                      {idx < curStatus && (
+                        <Entypo name="check" size={17} color="white" />
+                      )}
+                    </View>
+                    {idx != 3 && (
+                      <View
+                        style={[
+                          styles.line,
+                          idx > curStatus && styles.inActiveLine,
+                        ]}
+                      ></View>
+                    )}
+                  </View>
+                  <View>
+                    <Text style={[{ fontSize: s(14), fontWeight: 600 }, idx>curStatus&&{color:"#6f6c6c"}]}>
+                      {el.label}
+                    </Text>
+                    {idx <= curStatus && (
+                      <Text style={{ color: "#3d3838e7", marginTop: s(4) }}>
+                        {el.desc}
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              );
+          })}
+        </View>
+
+        {curStatus==2&&<View style={styles.delivery}>
+            <Image 
+            source={require("../assets/courier.png")}
+            style={styles.img}
+            ></Image>
+            <View style={{flex:1}}>
+                <Text style={{fontWeight:700, fontSize:s(14)}}>Marco is on the way</Text>
+                <Text>Green bike  4.9 rating</Text>
+            </View>
+            <View style={[styles.icon, {backgroundColor: "#eae8e8",}]}>
+                <Feather name="message-circle" size={22} color="black" />
+            </View>
+            <View style={[styles.icon, {backgroundColor: "black", marginLeft:s(10)}]}>
+                <Ionicons name="call-outline" size={22} color="white" />
+            </View>
+        </View>}
+
+        <View style={styles.orderCont}>
+          <Text style={styles.restName}>{RestaurantName}</Text>
+          <View>
+            {
+                orderInfo.map((el)=>{
+                    return (
+                        <View style={{flexDirection:"row", marginBottom:s(5)}}>
+                            <Text style={{marginRight:s(5), fontWeight:700}}>{el.quantity}x</Text>
+                            <Text style={{flex:1, fontWeight:500}}>{el.productName}</Text>
+                            <Text style={{color:"#6f6c6c"}}>${el.price}</Text>
+                        </View>
+                    )
+                })
+            }
+          </View>
+          <View style={styles.divider}></View>
+          <View style={{flexDirection:"row", marginBottom:s(12)}}>
+            <Text style={{fontWeight:700, fontSize:s(15), flex:1,}}>Total paid</Text>
+            <Text style={{fontWeight:700, fontSize:s(15),}}>${totalPrice}</Text>
+          </View>
+          <Text style={{color:"#6f6c6c"}}>Delivering to {userAddress}</Text>
+
+        </View>
+
+      </View>
+    </ScrollView>
+  );
+};
+
+export default OrderStatus;
+
+const iconBgSz = 37;
+const circleSz = 30;
+const activeStepColor = "#FFC928";
+const inActiveStepColor = "#f7f7f736";
+const imgSz = 50;
+
+const styles = StyleSheet.create({
+  cont: {
+    flex: 1,
+    backgroundColor: "#f4f1f7",
+  },
+/////////first/////////
+  cont2: {
+    padding: s(20),
+    paddingTop: 0,
+  },
+  header: {
+    marginTop: s(17),
+    flexDirection: "row",
+    alignItems: "center",
+    padding: s(20),
+    paddingBottom: 0,
+  },
+  iconCont: {
+    width: s(iconBgSz),
+    height: s(iconBgSz),
+    borderRadius: s(iconBgSz / 2),
+    backgroundColor: "white",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  title: {
+    fontSize: s(20),
+    fontWeight: 800,
+    marginLeft: s(12),
+  },
+  divider: {
+    alignSelf: "center",
+    width: "100%",
+    height: s(0.5),
+    backgroundColor: "#b9b6b67e",
+    margin: s(12),
+  },
+  topBox: {
+    width: "100%",
+    height: s(140),
+    borderRadius: s(20),
+    backgroundColor: "#075B36",
+    padding: s(13),
+    marginBottom: s(17),
+  },
+/////////second/////////
+  step: {
+    width: "23%",
+    height: vs(5),
+    borderRadius: s(10),
+  },
+  activeStep: {
+    backgroundColor: activeStepColor,
+  },
+  inActiveStep: {
+    backgroundColor: inActiveStepColor,
+  },
+  circleCont: {
+    width: s(circleSz),
+    marginRight: s(12),
+  },
+  circle: {
+    width: s(circleSz),
+    height: s(circleSz),
+    borderRadius: s(circleSz / 2),
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: s(12),
+    borderWidth: s(1.5),
+  },
+  innerCircle: {
+    width: s(circleSz / 4),
+    height: s(circleSz / 4),
+    borderRadius: s(circleSz / 4 / 2),
+  },
+  activeCircle: {
+    backgroundColor: "#FFC928",
+  },
+  inActiveCircle: {
+    backgroundColor: "white",
+    borderColor: "#7c7a7a96",
+  },
+  activeInner: {
+    backgroundColor: "black",
+  },
+  inActiveinner: {
+    backgroundColor: "#7c7a7a96",
+  },
+  pastCircle: {
+    backgroundColor: "black",
+  },
+  line: {
+    width: s(0.5),
+    height: s(35),
+    backgroundColor: "#7c7a7a96",
+    alignSelf: "center",
+  },
+  inActiveLine: {
+    height: s(23),
+  },
+
+/////////third/////////
+    delivery:{
+        width:"100%",
+        height:vs(65),
+        borderRadius: s(20),
+        backgroundColor: "white",
+        padding: s(13),
+        borderWidth:s(1),
+        borderColor:"#7c7a7a2c",
+        marginBottom:s(25),
+        flexDirection:"row",
+        alignItems:"center"
+    },
+    img:{
+        width:s(imgSz),
+        height:s(imgSz),
+        borderRadius:s(imgSz/2),
+        borderWidth:s(1),
+        borderColor:"#dbb1b158",
+        marginRight:s(7)
+    },
+    icon:{
+    width: s(iconBgSz),
+    height: s(iconBgSz),
+    borderRadius: s(iconBgSz / 2),
+    justifyContent: "center",
+    alignItems: "center",
+    },
+
+/////////forth/////////
+  orderCont:{
+    width: "100%",
+    height: s(200),
+    borderRadius: s(20),
+    backgroundColor: "white",
+    padding: s(13),
+    borderWidth:s(1),
+    borderColor:"#7c7a7a2c",
+  },
+  restName:{
+    fontSize:s(18),
+    fontWeight:700,
+    marginBottom:s(12)
+  },
+});

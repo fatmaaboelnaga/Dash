@@ -1,13 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import { s } from 'react-native-size-matters'
 import Entypo from '@expo/vector-icons/Entypo';
 
 const SignOut = () => {
   return (
+    
     <View style={styles.cont}>
         <Entypo name="log-out" size={19} color="black"  />
-        <Text style={styles.text}>Sign out</Text>
+        <TouchableOpacity>
+          <Text style={styles.text}>Sign out</Text>
+        </TouchableOpacity>
     </View>
   )
 }

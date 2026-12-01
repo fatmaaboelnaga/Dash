@@ -5,7 +5,7 @@ import { s } from "react-native-size-matters";
 
 const PaymentMethod = (props) => {
   return (
-    <View style={styles.cont}>
+    <View style={[styles.cont, props.selected && {borderWidth:s(1), borderColor:"black"}]}>
       <View style={{ marginRight: s(10) }}>
         {props.icon}
       </View>

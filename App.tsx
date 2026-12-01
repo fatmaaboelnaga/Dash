@@ -6,6 +6,10 @@ import Home from "./src/pages/Home";
 import Search from "./src/pages/search";
 import AfterLogin from "./src/pages/afterLogin";
 import { View } from "react-native";
+import OrderStatus from "./src/pages/OrderStatus";
+import SignIn from "./src/pages/SignIn";
+import SignOut from "./src/components/SignOut";
+import Checkout from "./src/pages/Checkout";
 
 
 export default function App() {
@@ -13,7 +17,7 @@ export default function App() {
     <NavigationContainer>
         <MyTabs />
     </NavigationContainer>
-    // <AfterLogin />
+    // <OrderStatus />
   )
 }
 

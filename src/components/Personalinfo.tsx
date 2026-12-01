@@ -108,8 +108,11 @@ const styles = StyleSheet.create({
         height:vs(30),
         borderRadius:s(15),
         backgroundColor:"#f4f1f7",
-        paddingHorizontal:s(15),
-        marginBottom:s(8)
+        paddingHorizontal:s(12),
+        marginBottom:s(8),
+        borderWidth: s(1),
+        borderColor: "#e4dfea",
+
     },
     btns:{
         flexDirection:"row",
