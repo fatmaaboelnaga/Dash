@@ -10,12 +10,13 @@ import OrderStatus from "./src/pages/OrderStatus";
 import SignIn from "./src/pages/SignIn";
 import SignOut from "./src/components/SignOut";
 import Checkout from "./src/pages/Checkout";
+import MainStackNavigator from "./src/navigation/MainStackNavigator";
 
 
 export default function App() {
   return (
     <NavigationContainer>
-        <MyTabs />
+        <MainStackNavigator />
     </NavigationContainer>
     // <OrderStatus />
   )

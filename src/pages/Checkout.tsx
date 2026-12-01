@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { s } from "react-native-size-matters";
+import { useNavigation } from "@react-navigation/native";
 
 export type CheckoutItem = {
   id: string;
@@ -76,6 +77,8 @@ const Checkout = ({
       icon: "cash-outline" as const,
     },
   ];
+
+  const navigation = useNavigation();
 
   return (
     <View style={styles.container}>
@@ -309,7 +312,8 @@ const Checkout = ({
       <View style={styles.footer}>
         <TouchableOpacity
           style={styles.placeOrderButton}
-          onPress={onPlaceOrder}
+          // onPress={onPlaceOrder}
+          onPress={()=>navigation.navigate("OrderStatus")}
           disabled={items.length === 0}
           activeOpacity={0.8}
         >

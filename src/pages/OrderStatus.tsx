@@ -4,8 +4,11 @@ import { s, vs } from "react-native-size-matters";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Entypo from "@expo/vector-icons/Entypo";
 import Feather from '@expo/vector-icons/Feather';
+import { useNavigation } from "@react-navigation/native";
 
 const OrderStatus = () => {
+  const navigation = useNavigation();
+
   const orderNum = "#DSZABTGY";
   const orderTime = "8:33 PM";
 
@@ -31,10 +34,10 @@ const OrderStatus = () => {
     const interval = setInterval(() => {
         setActiveStep(activeStep+1);
         setStatus(curStatus+1);
-    }, 5000);
+    }, 3000);
     const timeout = setTimeout(() => {
         clearInterval(interval);
-    }, 25000);
+    }, 15000);
     return () => {
         clearInterval(interval);
         clearTimeout(timeout);
@@ -180,9 +183,9 @@ const OrderStatus = () => {
           <Text style={styles.restName}>{RestaurantName}</Text>
           <View>
             {
-                orderInfo.map((el)=>{
+                orderInfo.map((el, idx)=>{
                     return (
-                        <View style={{flexDirection:"row", marginBottom:s(5)}}>
+                        <View style={{flexDirection:"row", marginBottom:s(5)}} key={idx}>
                             <Text style={{marginRight:s(5), fontWeight:700}}>{el.quantity}x</Text>
                             <Text style={{flex:1, fontWeight:500}}>{el.productName}</Text>
                             <Text style={{color:"#6f6c6c"}}>${el.price}</Text>
