@@ -25,12 +25,22 @@ const paymentMethods = [
   }
 ];
 
+
+
+
 const PaymentAndNotifications = () => {
 
   const [selectedPayment, setSelectedPayment] = useState("Apple Pay");
   const [isActive1, setActive1] = useState(false);
   const [isActive2, setActive2] = useState(true);
+  const [saved, setsaved] = useState("saved");
 
+  const save = () => {
+    setsaved("saving...");
+    setTimeout(() => {
+      setsaved("saved");
+    }, 3500);
+  }
 
   return (
     <View style={styles.cont}>
@@ -40,7 +50,7 @@ const PaymentAndNotifications = () => {
           Payment & notifications
         </Text>
         <Text style={{ color: "gray", fontWeight: "500" }}>
-          Saved
+          {saved}
         </Text>
       </View>
 
@@ -56,7 +66,7 @@ const PaymentAndNotifications = () => {
             name={elem.name}
             desc={elem.desc}
             selected={selectedPayment === elem.name}
-            onSelect={() => setSelectedPayment(elem.name)}
+            onSelect={() => {setSelectedPayment(elem.name); save();}}
           />
         ))}
       </View>
