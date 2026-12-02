@@ -167,7 +167,7 @@ export default Search;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F8F6",
+    backgroundColor: "#f4f1f7",
     paddingHorizontal: s(20),
     paddingTop: s(60),
   },

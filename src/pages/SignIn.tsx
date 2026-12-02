@@ -140,7 +140,7 @@ export default function SignIn({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8F8F5",
+    backgroundColor: "#f4f1f7",
   },
 
   scrollContent: {

@@ -332,7 +332,7 @@ export default Checkout;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F7F1",
+    backgroundColor: "#f4f1f7",
   },
 
   header: {

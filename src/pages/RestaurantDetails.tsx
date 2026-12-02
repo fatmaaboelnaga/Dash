@@ -409,7 +409,7 @@ export default RestaurantDetails;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F7F1",
+    backgroundColor: "#f4f1f7",
   },
 
   scrollContent: {
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    backgroundColor: "#F7F7F1",
+    backgroundColor: "#f4f1f7",
     marginTop: -s(25),
     borderTopLeftRadius: s(28),
     borderTopRightRadius: s(28),

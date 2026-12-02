@@ -44,7 +44,7 @@ const Home = ({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <Header />
+      
 
         <SearchBar
           value={searchText}
@@ -83,7 +83,7 @@ export default Home;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#f4f1f7",
   },
 
   scrollContent: {
