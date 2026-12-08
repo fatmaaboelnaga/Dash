@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import {
   View,
@@ -11,7 +10,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { s } from "react-native-size-matters";
-import { useNavigation } from "@react-navigation/native";
+
+import restaurants from "../data/restaurants.json";
+
+type Restaurant = (typeof restaurants)[number];
 
 export type CheckoutItem = {
   id: string;
@@ -21,12 +23,7 @@ export type CheckoutItem = {
 };
 
 type CheckoutProps = {
-  restaurant: {
-    name: string;
-    image?: string;
-    deliveryTime?: string;
-    deliveryFee: number;
-  };
+  restaurant: Restaurant;
   items: CheckoutItem[];
   onBack: () => void;
   onAddMoreItems: () => void;
@@ -54,8 +51,9 @@ const Checkout = ({
     0
   );
 
+  const deliveryFee = Number(restaurant.deliveryFee);
   const serviceFee = 1;
-  const total = subtotal + restaurant.deliveryFee + serviceFee + tip;
+  const total = subtotal + deliveryFee + serviceFee + tip;
 
   const paymentMethods = [
     {
@@ -77,8 +75,6 @@ const Checkout = ({
       icon: "cash-outline" as const,
     },
   ];
-
-  const navigation = useNavigation();
 
   return (
     <View style={styles.container}>
@@ -109,9 +105,7 @@ const Checkout = ({
           )}
 
           <View>
-            <Text style={styles.restaurantName}>
-              {restaurant.name}
-            </Text>
+            <Text style={styles.restaurantName}>{restaurant.name}</Text>
             <Text style={styles.deliveryTime}>
               Arrives in {restaurant.deliveryTime || "15–20 min"}
             </Text>
@@ -123,15 +117,11 @@ const Checkout = ({
           <View key={item.id} style={styles.cartItem}>
             <View style={styles.itemInfo}>
               <Text style={styles.itemName}>{item.name}</Text>
-              <Text style={styles.itemPrice}>
-                ${item.price.toFixed(2)}
-              </Text>
+              <Text style={styles.itemPrice}>${item.price.toFixed(2)}</Text>
             </View>
 
             <View style={styles.quantityControl}>
-              <TouchableOpacity
-                onPress={() => onDecreaseItem(item.id)}
-              >
+              <TouchableOpacity onPress={() => onDecreaseItem(item.id)}>
                 <Ionicons
                   name={item.quantity === 1 ? "trash-outline" : "remove"}
                   size={s(15)}
@@ -139,13 +129,9 @@ const Checkout = ({
                 />
               </TouchableOpacity>
 
-              <Text style={styles.quantityText}>
-                {item.quantity}
-              </Text>
+              <Text style={styles.quantityText}>{item.quantity}</Text>
 
-              <TouchableOpacity
-                onPress={() => onIncreaseItem(item.id)}
-              >
+              <TouchableOpacity onPress={() => onIncreaseItem(item.id)}>
                 <Ionicons name="add" size={s(17)} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
@@ -164,11 +150,7 @@ const Checkout = ({
         <Text style={styles.sectionTitle}>Delivery</Text>
 
         <View style={styles.addressBox}>
-          <Ionicons
-            name="location-outline"
-            size={s(18)}
-            color="#17633F"
-          />
+          <Ionicons name="location-outline" size={s(18)} color="#17633F" />
           <TextInput
             value={address}
             onChangeText={setAddress}
@@ -178,9 +160,7 @@ const Checkout = ({
           />
         </View>
 
-        <Text style={styles.inputLabel}>
-          Instructions for courier
-        </Text>
+        <Text style={styles.inputLabel}>Instructions for courier</Text>
 
         <TextInput
           value={instructions}
@@ -200,10 +180,7 @@ const Checkout = ({
             <TouchableOpacity
               key={amount}
               onPress={() => setTip(amount)}
-              style={[
-                styles.tipButton,
-                tip === amount && styles.selectedTip,
-              ]}
+              style={[styles.tipButton, tip === amount && styles.selectedTip]}
             >
               <Text
                 style={[
@@ -229,26 +206,16 @@ const Checkout = ({
               payment === method.id && styles.selectedPayment,
             ]}
           >
-            <Ionicons
-              name={method.icon}
-              size={s(19)}
-              color="#17231D"
-            />
+            <Ionicons name={method.icon} size={s(19)} color="#17231D" />
 
             <View style={styles.paymentInfo}>
-              <Text style={styles.paymentTitle}>
-                {method.title}
-              </Text>
-              <Text style={styles.paymentSubtitle}>
-                {method.subtitle}
-              </Text>
+              <Text style={styles.paymentTitle}>{method.title}</Text>
+              <Text style={styles.paymentSubtitle}>{method.subtitle}</Text>
             </View>
 
             <Ionicons
               name={
-                payment === method.id
-                  ? "radio-button-on"
-                  : "radio-button-off"
+                payment === method.id ? "radio-button-on" : "radio-button-off"
               }
               size={s(18)}
               color={payment === method.id ? "#17633F" : "#929A95"}
@@ -272,39 +239,29 @@ const Checkout = ({
 
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Subtotal</Text>
-          <Text style={styles.summaryValue}>
-            ${subtotal.toFixed(2)}
-          </Text>
+          <Text style={styles.summaryValue}>${subtotal.toFixed(2)}</Text>
         </View>
 
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Delivery fee</Text>
-          <Text style={styles.summaryValue}>
-            ${restaurant.deliveryFee.toFixed(2)}
-          </Text>
+          <Text style={styles.summaryValue}>${deliveryFee.toFixed(2)}</Text>
         </View>
 
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Service fee</Text>
-          <Text style={styles.summaryValue}>
-            ${serviceFee.toFixed(2)}
-          </Text>
+          <Text style={styles.summaryValue}>${serviceFee.toFixed(2)}</Text>
         </View>
 
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Courier tip</Text>
-          <Text style={styles.summaryValue}>
-            ${tip.toFixed(2)}
-          </Text>
+          <Text style={styles.summaryValue}>${tip.toFixed(2)}</Text>
         </View>
 
         <View style={styles.summaryDivider} />
 
         <View style={styles.totalRow}>
           <Text style={styles.totalLabel}>Total</Text>
-          <Text style={styles.totalValue}>
-            ${total.toFixed(2)}
-          </Text>
+          <Text style={styles.totalValue}>${total.toFixed(2)}</Text>
         </View>
       </ScrollView>
 
@@ -312,15 +269,12 @@ const Checkout = ({
       <View style={styles.footer}>
         <TouchableOpacity
           style={styles.placeOrderButton}
-          // onPress={onPlaceOrder}
-          onPress={()=>navigation.navigate("OrderStatus")}
+          onPress={onPlaceOrder}
           disabled={items.length === 0}
           activeOpacity={0.8}
         >
           <Text style={styles.placeOrderText}>Place order</Text>
-          <Text style={styles.placeOrderText}>
-            ${total.toFixed(2)}
-          </Text>
+          <Text style={styles.placeOrderText}>${total.toFixed(2)}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -339,7 +293,7 @@ const styles = StyleSheet.create({
     height: s(55),
     flexDirection: "row",
     alignItems: "center",
-     paddingHorizontal: s(20),
+    paddingHorizontal: s(20),
     paddingTop: s(60),
     paddingBottom: s(30),
     borderBottomWidth: 1,

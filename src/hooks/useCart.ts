@@ -1,29 +1,17 @@
 import { useState } from "react";
-
 import restaurants from "../data/restaurants.json";
 
-type Restaurant = (typeof restaurants)[number];
+export default function useCart() {
+  const [itemCounts, setItemCounts] = useState<Record<string, number>>({});
+  const [cartRestaurantId, setCartRestaurantId] = useState<string | null>(null);
+  const [pending, setPending] =
+    useState<{ itemId: string; restaurantId: string } | null>(null);
 
-export default function useCart(
-  selectedRestaurant: Restaurant | null
-) {
-  const [itemCounts, setItemCounts] =
-    useState<Record<string, number>>({});
+  const cartRestaurant = restaurants.find((r) => r.id === cartRestaurantId);
+  const pendingRestaurant =
+    restaurants.find((r) => r.id === pending?.restaurantId) ?? null;
+  const showCartModal = pending !== null;
 
-  const [cartRestaurantId, setCartRestaurantId] =
-    useState<string | null>(null);
-
-  const [showCartModal, setShowCartModal] = useState(false);
-
-  const [pendingItemId, setPendingItemId] =
-    useState<string | null>(null);
-
-  // Get cart restaurant
-  const cartRestaurant = restaurants.find(
-    (restaurant) => restaurant.id === cartRestaurantId
-  );
-
-  // Prepare cart items
   const cartItems = cartRestaurant
     ? cartRestaurant.menuSections
         .flatMap((section) => section.items)
@@ -36,78 +24,44 @@ export default function useCart(
         }))
     : [];
 
-  // Add item
-  const handleAddItem = (itemId: string) => {
-    if (!selectedRestaurant) return;
-
+  const handleAddItem = (itemId: string, restaurantId: string) => {
     const cartIsEmpty = Object.keys(itemCounts).length === 0;
 
-    if (
-      cartIsEmpty ||
-      cartRestaurantId === selectedRestaurant.id
-    ) {
-      setCartRestaurantId(selectedRestaurant.id);
-
-      setItemCounts((previous) => ({
-        ...previous,
-        [itemId]: (previous[itemId] || 0) + 1,
-      }));
-
+    if (cartIsEmpty || cartRestaurantId === restaurantId) {
+      setCartRestaurantId(restaurantId);
+      setItemCounts((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
       return;
     }
-
-    setPendingItemId(itemId);
-    setShowCartModal(true);
+    setPending({ itemId, restaurantId });
   };
 
-  // Start new cart
   const handleStartNewCart = () => {
-    if (!selectedRestaurant || !pendingItemId) return;
-
-    setItemCounts({
-      [pendingItemId]: 1,
-    });
-
-    setCartRestaurantId(selectedRestaurant.id);
-    setPendingItemId(null);
-    setShowCartModal(false);
+    if (!pending) return;
+    setItemCounts({ [pending.itemId]: 1 });
+    setCartRestaurantId(pending.restaurantId);
+    setPending(null);
   };
 
-  // Keep current cart
-  const handleKeepCurrentCart = () => {
-    setPendingItemId(null);
-    setShowCartModal(false);
-  };
+  const handleKeepCurrentCart = () => setPending(null);
 
-  // Remove item
   const removeItem = (itemId: string) => {
-    setItemCounts((previous) => {
-      const updated = { ...previous };
-
-      if (updated[itemId] > 1) {
-        updated[itemId] -= 1;
-      } else {
-        delete updated[itemId];
-      }
-
+    setItemCounts((prev) => {
+      const updated = { ...prev };
+      if (updated[itemId] > 1) updated[itemId] -= 1;
+      else delete updated[itemId];
       return updated;
     });
   };
 
-  // Increase item quantity
-  const increaseCartItem = (itemId: string) => {
-    setItemCounts((previous) => ({
-      ...previous,
-      [itemId]: (previous[itemId] || 0) + 1,
-    }));
-  };
+  const increaseCartItem = (itemId: string) =>
+    setItemCounts((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
 
   return {
     itemCounts,
     cartRestaurantId,
-    showCartModal,
-    setShowCartModal,
     cartRestaurant,
+    pendingRestaurant,
+    showCartModal,
     cartItems,
     handleAddItem,
     handleStartNewCart,

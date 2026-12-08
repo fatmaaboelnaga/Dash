@@ -25,169 +25,92 @@
 
 
 
-import React, { useState } from "react";
-import { View } from "react-native";
+import React from "react";
+import { createStackNavigator, StackScreenProps } from "@react-navigation/stack";
 
-import { createStackNavigator } from "@react-navigation/stack";
-import { NavigatorScreenParams } from "@react-navigation/native";
-
-import BottomTapsNavigator, {
-  TabParamList,
-} from "./BottomTapsNavigator";
-
-import OrderStatus from "../pages/OrderStatus";
-import Checkout from "../pages/Checkout";
+import BottomTapsNavigator from "./BottomTapsNavigator";
 import RestaurantDetails from "../pages/RestaurantDetails";
-
-import restaurants from "../data/restaurants.json";
-
-import useFavorites from "../hooks/useFavorites";
-import useCart from "../hooks/useCart";
-
+import Checkout from "../pages/Checkout";
+import OrderStatus from "../pages/OrderStatus";
 import CartModal from "../components/CartModal";
-
-type RootStackParamList = {
-  MyTabs: NavigatorScreenParams<TabParamList> | undefined;
-  RestaurantDetails: undefined;
-  OrderStatus: undefined;
-  Checkout: undefined;
-};
-
-type Restaurant = (typeof restaurants)[number];
+import restaurants from "../data/restaurants.json";
+import { useCartContext, useFavoritesContext } from "../context/AppContexts";
+import { RootStackParamList } from "./type";
 
 const Stack = createStackNavigator<RootStackParamList>();
 
-function MainStackNavigator() {
-  const [selectedRestaurant, setSelectedRestaurant] =
-    useState<Restaurant | null>(null);
+function RestaurantDetailsScreen({
+  navigation,
+  route,
+}: StackScreenProps<RootStackParamList, "RestaurantDetails">) {
+  const restaurant = restaurants.find((r) => r.id === route.params.restaurantId);
+  const { itemCounts, cartRestaurantId, cartItems, handleAddItem, removeItem } = useCartContext();
+  const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
 
-  // Favorites
-  const {
-    favoriteRestaurantIds,
-    favoritesLoaded,
-    toggleFavorite,
-  } = useFavorites();
+  if (!restaurant) return null;
 
-  // Cart
-  const {
-    itemCounts,
-    cartRestaurantId,
-    showCartModal,
-    cartRestaurant,
-    cartItems,
-    handleAddItem,
-    handleStartNewCart,
-    handleKeepCurrentCart,
-    removeItem,
-    increaseCartItem,
-  } = useCart(selectedRestaurant);
+  return (
+    <RestaurantDetails
+      restaurant={restaurant}
+      onBack={() => navigation.goBack()}
+      itemCounts={cartRestaurantId === restaurant.id ? itemCounts : {}}
+      onAddItem={(itemId: string) => handleAddItem(itemId, restaurant.id)}
+      onRemoveItem={removeItem}
+      onViewCart={() => {
+        if (cartItems.length > 0) navigation.navigate("Checkout");
+      }}
+      favoriteRestaurantIds={favoriteRestaurantIds}
+      onToggleFavorite={toggleFavorite}
+    />
+  );
+}
 
-  if (!favoritesLoaded) {
-    return null;
-  }
+function CheckoutScreen({ navigation }: StackScreenProps<RootStackParamList, "Checkout">) {
+  const { cartRestaurant, cartItems, increaseCartItem, removeItem } = useCartContext();
+
+  if (!cartRestaurant) return null;
+
+  return (
+    <Checkout
+      restaurant={cartRestaurant}
+      items={cartItems}
+      onBack={() => navigation.goBack()}
+      onAddMoreItems={() => navigation.goBack()}
+      onIncreaseItem={increaseCartItem}
+      onDecreaseItem={removeItem}
+      onPlaceOrder={() => navigation.navigate("OrderStatus")}
+    />
+  );
+}
+
+function OrderStatusScreen({ navigation }: StackScreenProps<RootStackParamList, "OrderStatus">) {
+  return (
+    <OrderStatus
+      onBack={() => navigation.navigate("MyTabs", { screen: "Home" })}
+    />
+  );
+}
+
+export default function MainStackNavigator() {
+  const { showCartModal, cartRestaurant, pendingRestaurant, handleStartNewCart, handleKeepCurrentCart } =
+    useCartContext();
 
   return (
     <>
-      <Stack.Navigator
-        initialRouteName="MyTabs"
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        {/* Main Tabs */}
-        <Stack.Screen name="MyTabs">
-          {({ navigation }) => (
-            <BottomTapsNavigator
-              favoriteRestaurantIds={favoriteRestaurantIds}
-              onToggleFavorite={toggleFavorite}
-              onSelectRestaurant={(restaurantId) => {
-                const restaurant = restaurants.find(
-                  (item) => item.id === restaurantId
-                );
-
-                if (restaurant) {
-                  setSelectedRestaurant(restaurant);
-                  navigation.navigate("RestaurantDetails");
-                }
-              }}
-            />
-          )}
-        </Stack.Screen>
-
-        {/* Restaurant Details */}
-        <Stack.Screen name="RestaurantDetails">
-          {({ navigation }) =>
-            selectedRestaurant ? (
-              <RestaurantDetails
-                restaurant={selectedRestaurant}
-                onBack={() => navigation.goBack()}
-                itemCounts={
-                  cartRestaurantId === selectedRestaurant.id
-                    ? itemCounts
-                    : {}
-                }
-                onAddItem={handleAddItem}
-                onRemoveItem={removeItem}
-                onViewCart={() => {
-                  if (cartItems.length > 0) {
-                    navigation.navigate("Checkout");
-                  }
-                }}
-                favoriteRestaurantIds={favoriteRestaurantIds}
-                onToggleFavorite={toggleFavorite}
-              />
-            ) : (
-              <View />
-            )
-          }
-        </Stack.Screen>
-
-        {/* Checkout */}
-        <Stack.Screen name="Checkout">
-          {({ navigation }) =>
-            cartRestaurant ? (
-              <Checkout
-                restaurant={cartRestaurant}
-                items={cartItems}
-                onBack={() => navigation.goBack()}
-                onAddMoreItems={() => navigation.goBack()}
-                onIncreaseItem={increaseCartItem}
-                onDecreaseItem={removeItem}
-                onPlaceOrder={() => {
-                  navigation.navigate("OrderStatus");
-                }}
-              />
-            ) : (
-              <View />
-            )
-          }
-        </Stack.Screen>
-
-        {/* Order Status */}
-        <Stack.Screen name="OrderStatus">
-          {({ navigation }) => (
-            <OrderStatus
-              onBack={() =>
-                navigation.navigate("MyTabs", {
-                  screen: "Home",
-                })
-              }
-            />
-          )}
-        </Stack.Screen>
+      <Stack.Navigator initialRouteName="MyTabs" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="MyTabs" component={BottomTapsNavigator} />
+        <Stack.Screen name="RestaurantDetails" component={RestaurantDetailsScreen} />
+        <Stack.Screen name="Checkout" component={CheckoutScreen} />
+        <Stack.Screen name="OrderStatus" component={OrderStatusScreen} />
       </Stack.Navigator>
 
-      {/* Cart Modal */}
       <CartModal
         visible={showCartModal}
         cartRestaurant={cartRestaurant}
-        selectedRestaurant={selectedRestaurant}
+        selectedRestaurant={pendingRestaurant}
         onStartNewCart={handleStartNewCart}
         onKeepCurrentCart={handleKeepCurrentCart}
       />
     </>
   );
 }
-
-export default MainStackNavigator;
-
