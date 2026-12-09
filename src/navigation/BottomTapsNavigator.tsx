@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   createBottomTabNavigator,
@@ -13,7 +14,8 @@ import Home from "../pages/Home";
 import Search from "../pages/search";
 import Cart from "../pages/cart";
 import Orders from "../pages/orders";
-import AfterLogin from "../pages/afterLogin";
+import BeforeLogin from "../pages/before login";
+
 import { useFavoritesContext } from "../context/AppContexts";
 import { RootStackParamList, TabParamList } from "./type";
 
@@ -26,6 +28,7 @@ type TabNav = CompositeNavigationProp<
 
 function useOpenRestaurant() {
   const navigation = useNavigation<TabNav>();
+
   return (restaurantId: string) =>
     navigation.navigate("RestaurantDetails", { restaurantId });
 }
@@ -38,10 +41,16 @@ function HomeScreen() {
   return (
     <Home
       onSelectCategory={(category) =>
-        navigation.navigate("Search", { initialCategory: category, initialSearchText: "" })
+        navigation.navigate("Search", {
+          initialCategory: category,
+          initialSearchText: "",
+        })
       }
       onSearch={(text) =>
-        navigation.navigate("Search", { initialCategory: null, initialSearchText: text })
+        navigation.navigate("Search", {
+          initialCategory: null,
+          initialSearchText: text,
+        })
       }
       onSelectRestaurant={openRestaurant}
       favoriteRestaurantIds={favoriteRestaurantIds}
@@ -50,7 +59,10 @@ function HomeScreen() {
   );
 }
 
-function SearchScreen({ navigation, route }: BottomTabScreenProps<TabParamList, "Search">) {
+function SearchScreen({
+  navigation,
+  route,
+}: BottomTabScreenProps<TabParamList, "Search">) {
   const openRestaurant = useOpenRestaurant();
   const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
 
@@ -66,25 +78,20 @@ function SearchScreen({ navigation, route }: BottomTabScreenProps<TabParamList, 
   );
 }
 
-function CartScreen({ navigation }: BottomTabScreenProps<TabParamList, "Cart">) {
+function CartScreen({
+  navigation,
+}: BottomTabScreenProps<TabParamList, "Cart">) {
   return <Cart browserestaurant={() => navigation.navigate("Home")} />;
 }
 
-function OrdersScreen({ navigation }: BottomTabScreenProps<TabParamList, "Orders">) {
+function OrdersScreen({
+  navigation,
+}: BottomTabScreenProps<TabParamList, "Orders">) {
   return <Orders orderSomething={() => navigation.navigate("Home")} />;
 }
 
 function AccountScreen() {
-  const openRestaurant = useOpenRestaurant();
-  const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
-
-  return (
-    <AfterLogin
-      favoriteRestaurantIds={favoriteRestaurantIds}
-      onToggleFavorite={toggleFavorite}
-      onSelectRestaurant={openRestaurant}
-    />
-  );
+  return <BeforeLogin />;
 }
 
 const icon =
@@ -113,11 +120,35 @@ export default function BottomTapsNavigator() {
         tabBarIconStyle: { marginTop: 2 },
       }}
     >
-      <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarIcon: icon("home-outline") }} />
-      <Tab.Screen name="Search" component={SearchScreen} options={{ tabBarIcon: icon("search-outline") }} />
-      <Tab.Screen name="Cart" component={CartScreen} options={{ tabBarIcon: icon("cart-outline") }} />
-      <Tab.Screen name="Orders" component={OrdersScreen} options={{ tabBarIcon: icon("receipt-outline") }} />
-      <Tab.Screen name="Account" component={AccountScreen} options={{ tabBarIcon: icon("person-outline") }} />
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ tabBarIcon: icon("home-outline") }}
+      />
+
+      <Tab.Screen
+        name="Search"
+        component={SearchScreen}
+        options={{ tabBarIcon: icon("search-outline") }}
+      />
+
+      <Tab.Screen
+        name="Cart"
+        component={CartScreen}
+        options={{ tabBarIcon: icon("cart-outline") }}
+      />
+
+      <Tab.Screen
+        name="Orders"
+        component={OrdersScreen}
+        options={{ tabBarIcon: icon("receipt-outline") }}
+      />
+
+      <Tab.Screen
+        name="Account"
+        component={AccountScreen}
+        options={{ tabBarIcon: icon("person-outline") }}
+      />
     </Tab.Navigator>
   );
 }

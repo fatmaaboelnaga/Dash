@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useNavigation } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -10,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 export default function BeforeLogin() {
+  const navigation = useNavigation<any>();
   return (
     <View style={styles.container}>
 
@@ -61,18 +63,24 @@ export default function BeforeLogin() {
           </View>
 
           {/* Create Account Button */}
-          <TouchableOpacity style={styles.createButton}>
-            <Text style={styles.createButtonText}>
-              Create account
-            </Text>
-          </TouchableOpacity>
+          <TouchableOpacity
+  style={styles.createButton}
+  onPress={() => navigation.navigate('CreateAccount')}
+>
+  <Text style={styles.createButtonText}>
+    Create account
+  </Text>
+</TouchableOpacity>
 
           {/* Sign In Button */}
-          <TouchableOpacity style={styles.signInButton}>
-            <Text style={styles.signInButtonText}>
-              Sign in
-            </Text>
-          </TouchableOpacity>
+          <TouchableOpacity
+  style={styles.signInButton}
+  onPress={() => navigation.navigate('SignIn')}
+>
+  <Text style={styles.signInButtonText}>
+    Sign in
+  </Text>
+</TouchableOpacity>
 
         </View>
 
@@ -119,8 +127,8 @@ const styles = StyleSheet.create({
 
   content: {
     paddingHorizontal: 20,
-    paddingTop: 15,
-    paddingBottom: 30,
+    paddingTop: 120,
+    paddingBottom: 10,
   },
 
   accountCard: {
