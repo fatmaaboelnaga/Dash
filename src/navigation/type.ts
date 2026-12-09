@@ -15,4 +15,6 @@ export type RootStackParamList = {
   RestaurantDetails: { restaurantId: string };
   Checkout: undefined;
   OrderStatus: undefined;
+  SignIn: undefined;
+  CreateAccount: undefined;
 };

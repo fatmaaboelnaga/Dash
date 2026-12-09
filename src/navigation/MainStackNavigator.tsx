@@ -1,29 +1,3 @@
-// import { createStackNavigator } from "@react-navigation/stack";
-// import OrderStatus from "../pages/OrderStatus";
-// import Checkout from "../pages/Checkout";
-// import MyTabs from "./BottomTapsNavigator";
-// import Home from "../pages/Home";
-
-// const Stack = createStackNavigator();
-
-// function MainStackNavigator() {
-//     return (
-//         <Stack.Navigator
-//         screenOptions={{headerShown:false}}
-//         >
-//             <Stack.Screen name="MyTabs" component={MyTabs} />
-//             <Stack.Screen name="OrderStatus" component={OrderStatus} />
-//             <Stack.Screen name="Checkout" component={Checkout} />
-//             <Stack.Screen name="Home" component={Home} />
-
-
-//         </Stack.Navigator>
-//     )
-// }
-
-// export default MainStackNavigator
-
-
 
 import React from "react";
 import { createStackNavigator, StackScreenProps } from "@react-navigation/stack";
@@ -32,8 +6,12 @@ import BottomTapsNavigator from "./BottomTapsNavigator";
 import RestaurantDetails from "../pages/RestaurantDetails";
 import Checkout from "../pages/Checkout";
 import OrderStatus from "../pages/OrderStatus";
+import SignIn from "../pages/SignIn";
+import CreateAccount from "../pages/CreateAccount";
+
 import CartModal from "../components/CartModal";
 import restaurants from "../data/restaurants.json";
+
 import { useCartContext, useFavoritesContext } from "../context/AppContexts";
 import { RootStackParamList } from "./type";
 
@@ -44,7 +22,15 @@ function RestaurantDetailsScreen({
   route,
 }: StackScreenProps<RootStackParamList, "RestaurantDetails">) {
   const restaurant = restaurants.find((r) => r.id === route.params.restaurantId);
-  const { itemCounts, cartRestaurantId, cartItems, handleAddItem, removeItem } = useCartContext();
+
+  const {
+    itemCounts,
+    cartRestaurantId,
+    cartItems,
+    handleAddItem,
+    removeItem,
+  } = useCartContext();
+
   const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
 
   if (!restaurant) return null;
@@ -65,8 +51,15 @@ function RestaurantDetailsScreen({
   );
 }
 
-function CheckoutScreen({ navigation }: StackScreenProps<RootStackParamList, "Checkout">) {
-  const { cartRestaurant, cartItems, increaseCartItem, removeItem } = useCartContext();
+function CheckoutScreen({
+  navigation,
+}: StackScreenProps<RootStackParamList, "Checkout">) {
+  const {
+    cartRestaurant,
+    cartItems,
+    increaseCartItem,
+    removeItem,
+  } = useCartContext();
 
   if (!cartRestaurant) return null;
 
@@ -79,11 +72,34 @@ function CheckoutScreen({ navigation }: StackScreenProps<RootStackParamList, "Ch
       onIncreaseItem={increaseCartItem}
       onDecreaseItem={removeItem}
       onPlaceOrder={() => navigation.navigate("OrderStatus")}
+      onSignIn={() => navigation.navigate("SignIn")}
     />
   );
 }
 
-function OrderStatusScreen({ navigation }: StackScreenProps<RootStackParamList, "OrderStatus">) {
+function SignInScreen({
+  navigation,
+}: StackScreenProps<RootStackParamList, "SignIn">) {
+  return (
+    <SignIn
+      onCreateAccount={() => navigation.navigate("CreateAccount")}
+    />
+  );
+}
+
+function CreateAccountScreen({
+  navigation,
+}: StackScreenProps<RootStackParamList, "CreateAccount">) {
+  return (
+    <CreateAccount
+      onSignIn={() => navigation.navigate("SignIn")}
+    />
+  );
+}
+
+function OrderStatusScreen({
+  navigation,
+}: StackScreenProps<RootStackParamList, "OrderStatus">) {
   return (
     <OrderStatus
       onBack={() => navigation.navigate("MyTabs", { screen: "Home" })}
@@ -92,16 +108,26 @@ function OrderStatusScreen({ navigation }: StackScreenProps<RootStackParamList, 
 }
 
 export default function MainStackNavigator() {
-  const { showCartModal, cartRestaurant, pendingRestaurant, handleStartNewCart, handleKeepCurrentCart } =
-    useCartContext();
+  const {
+    showCartModal,
+    cartRestaurant,
+    pendingRestaurant,
+    handleStartNewCart,
+    handleKeepCurrentCart,
+  } = useCartContext();
 
   return (
     <>
-      <Stack.Navigator initialRouteName="MyTabs" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        initialRouteName="MyTabs"
+        screenOptions={{ headerShown: false }}
+      >
         <Stack.Screen name="MyTabs" component={BottomTapsNavigator} />
         <Stack.Screen name="RestaurantDetails" component={RestaurantDetailsScreen} />
         <Stack.Screen name="Checkout" component={CheckoutScreen} />
         <Stack.Screen name="OrderStatus" component={OrderStatusScreen} />
+        <Stack.Screen name="SignIn" component={SignInScreen} />
+        <Stack.Screen name="CreateAccount" component={CreateAccountScreen} />
       </Stack.Navigator>
 
       <CartModal

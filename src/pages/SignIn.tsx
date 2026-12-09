@@ -7,6 +7,8 @@ import {
   StyleSheet,
   SafeAreaView,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 
 interface SignInProps {
@@ -40,99 +42,108 @@ export default function SignIn({
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={0}
       >
-        <View style={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          keyboardDismissMode="on-drag"
+        >
+          <View style={styles.content}>
 
-          {/* Logo */}
-          <Text style={styles.logo}>
-            Dash<Text style={styles.logoDot}>.</Text>
-          </Text>
-
-          {/* Heading */}
-          <View style={styles.heading}>
-            <Text style={styles.title}>
-              Welcome Back
+            {/* Logo */}
+            <Text style={styles.logo}>
+              Dash<Text style={styles.logoDot}>.</Text>
             </Text>
 
-            <Text style={styles.subtitle}>
-              Sign in to see your orders, addresses and favorites.
-            </Text>
-          </View>
+            {/* Heading */}
+            <View style={styles.heading}>
+              <Text style={styles.title}>Welcome Back</Text>
 
-          {/* Form */}
-          <View style={styles.form}>
+              <Text style={styles.subtitle}>
+                Sign in to see your orders, addresses and favorites.
+              </Text>
+            </View>
 
-            {/* Email */}
-            <Text style={styles.label}>Email Address</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your email"
-              placeholderTextColor="#999999"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              value={email}
-              onChangeText={setEmail}
-            />
+            {/* Form */}
+            <View style={styles.form}>
 
-            {/* Password */}
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.passwordContainer}>
+              {/* Email */}
+              <Text style={styles.label}>Email Address</Text>
               <TextInput
-                style={styles.passwordInput}
-                placeholder="Enter your password"
+                style={styles.input}
+                placeholder="Enter your email"
                 placeholderTextColor="#999999"
-                secureTextEntry={!showPassword}
-                value={password}
-                onChangeText={setPassword}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="next"
+                value={email}
+                onChangeText={setEmail}
               />
 
+              {/* Password */}
+              <Text style={styles.label}>Password</Text>
+              <View style={styles.passwordContainer}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="Enter your password"
+                  placeholderTextColor="#999999"
+                  secureTextEntry={!showPassword}
+                  value={password}
+                  onChangeText={setPassword}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSignIn}
+                />
+
+                <TouchableOpacity
+                  onPress={() => setShowPassword(!showPassword)}
+                  style={styles.eyeButton}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.eyeShape}>
+                    <View style={styles.eyePupil} />
+                  </View>
+                </TouchableOpacity>
+              </View>
+
+              {/* Error */}
+              {error ? (
+                <Text style={styles.error}>{error}</Text>
+              ) : null}
+
+              {/* Sign In Button */}
               <TouchableOpacity
-                onPress={() => setShowPassword(!showPassword)}
-                style={styles.eyeButton}
-                activeOpacity={0.7}
+                style={styles.mainButton}
+                onPress={handleSignIn}
+                activeOpacity={0.85}
               >
-                <View style={styles.eyeShape}>
-                  <View style={styles.eyePupil} />
-                </View>
-              </TouchableOpacity>
-            </View>
-
-            {/* Error */}
-            {error ? (
-              <Text style={styles.error}>{error}</Text>
-            ) : null}
-
-            {/* Sign In Button */}
-            <TouchableOpacity
-              style={styles.mainButton}
-              onPress={handleSignIn}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.mainButtonText}>
-                Sign In
-              </Text>
-            </TouchableOpacity>
-
-            {/* Footer */}
-            <View style={styles.footer}>
-              <Text style={styles.footerText}>
-                New to Dash?{" "}
-              </Text>
-
-              <TouchableOpacity onPress={onCreateAccount}>
-                <Text style={styles.linkText}>
-                  Create Account
+                <Text style={styles.mainButtonText}>
+                  Sign In
                 </Text>
               </TouchableOpacity>
-            </View>
 
+              {/* Footer */}
+              <View style={styles.footer}>
+                <Text style={styles.footerText}>
+                  New to Dash?{" "}
+                </Text>
+
+                <TouchableOpacity onPress={onCreateAccount}>
+                  <Text style={styles.linkText}>
+                    Create Account
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+            </View>
           </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -141,6 +152,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f4f1f7",
+  },
+
+  keyboardView: {
+    flex: 1,
   },
 
   scrollContent: {
@@ -155,6 +170,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     paddingHorizontal: 24,
   },
+
   logo: {
     fontSize: 30,
     fontWeight: "900",

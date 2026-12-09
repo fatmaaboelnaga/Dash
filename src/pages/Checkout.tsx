@@ -30,6 +30,7 @@ type CheckoutProps = {
   onIncreaseItem: (id: string) => void;
   onDecreaseItem: (id: string) => void;
   onPlaceOrder: () => void;
+  onSignIn: () => void;
 };
 
 const Checkout = ({
@@ -40,6 +41,7 @@ const Checkout = ({
   onIncreaseItem,
   onDecreaseItem,
   onPlaceOrder,
+  onSignIn,
 }: CheckoutProps) => {
   const [tip, setTip] = useState(3);
   const [payment, setPayment] = useState("Visa");
@@ -224,7 +226,7 @@ const Checkout = ({
         ))}
 
         {/* Sign in */}
-        <TouchableOpacity style={styles.signInBanner}>
+        <TouchableOpacity style={styles.signInBanner} onPress={onSignIn}>
           <Ionicons name="person-outline" size={s(18)} color="#17231D" />
 
           <Text style={styles.signInText}>
