@@ -1,6 +1,6 @@
-
 import React, { useRef, useState } from "react";
 import { StatusBar } from "expo-status-bar";
+
 import {
   View,
   Text,
@@ -47,11 +47,12 @@ const RestaurantDetails = ({
   const [fallbackHeroFailed, setFallbackHeroFailed] = useState(false);
 
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-
+  const menuY = useRef(0);
   const sectionPositions = useRef<Record<string, number>>({});
 
- const isFavorite = favoriteRestaurantIds.includes(restaurant.id);
+  const isFavorite = favoriteRestaurantIds.includes(restaurant.id);
 
+  // Hero Image
   const fallbackHeroImage = restaurant.menuSections
     .flatMap((section) => section.items)
     .find((item) => item.image)?.image;
@@ -62,27 +63,33 @@ const RestaurantDetails = ({
       ? fallbackHeroImage
       : undefined;
 
+  // Menu Layout Positions
+  const handleMenuLayout = (event: LayoutChangeEvent) => {
+    menuY.current = event.nativeEvent.layout.y;
+  };
+
   const handleSectionLayout = (
     sectionId: string,
     event: LayoutChangeEvent
   ) => {
-    sectionPositions.current[sectionId] =
-      event.nativeEvent.layout.y;
+    sectionPositions.current[sectionId] = event.nativeEvent.layout.y;
   };
 
+  // Scroll To Category
   const scrollToSection = (sectionId: string) => {
     setSelectedSection(sectionId);
 
     const position = sectionPositions.current[sectionId];
 
-    if (position !== undefined) {
-      scrollRef.current?.scrollTo({
-        y: Math.max(0, s(236) + position - s(15)),
-        animated: true,
-      });
-    }
+    if (position === undefined) return;
+
+    scrollRef.current?.scrollTo({
+      y: Math.max(0, menuY.current + position - s(10)),
+      animated: true,
+    });
   };
 
+  // Cart Calculations
   const cartCount = Object.values(itemCounts).reduce(
     (total, quantity) => total + quantity,
     0
@@ -92,23 +99,49 @@ const RestaurantDetails = ({
     (total, section) =>
       total +
       section.items.reduce(
-        (sum, item) =>
-          sum + item.price * (itemCounts[item.id] || 0),
+        (sum, item) => sum + item.price * (itemCounts[item.id] || 0),
         0
       ),
     0
+  );
+
+  // Categories Component
+  const renderCategories = () => (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.categoriesContainer}
+    >
+      {restaurant.menuSections.map((section) => (
+        <TouchableOpacity
+          key={section.id}
+          style={[
+            styles.categoryChip,
+            selectedSection === section.id && styles.selectedCategoryChip,
+          ]}
+          onPress={() => scrollToSection(section.id)}
+          activeOpacity={0.8}
+        >
+          <Text
+            style={[
+              styles.categoryChipText,
+              selectedSection === section.id &&
+                styles.selectedCategoryChipText,
+            ]}
+          >
+            {section.name}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
   );
 
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
 
-      <ScrollView
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-        contentInsetAdjustmentBehavior="never"
-      >
+      {/* Fixed Header: Hero + Restaurant Info + Delivery + Categories */}
+      <View style={styles.fixedHeader}>
         {/* Hero Image */}
         <View style={styles.heroImage}>
           {heroSource ? (
@@ -134,6 +167,7 @@ const RestaurantDetails = ({
             </View>
           )}
 
+          {/* Back Button */}
           <TouchableOpacity
             style={styles.iconButton}
             onPress={onBack}
@@ -146,6 +180,7 @@ const RestaurantDetails = ({
             />
           </TouchableOpacity>
 
+          {/* Favorite Button */}
           <TouchableOpacity
             style={styles.favoriteButton}
             onPress={() => onToggleFavorite(restaurant.id)}
@@ -159,7 +194,7 @@ const RestaurantDetails = ({
           </TouchableOpacity>
         </View>
 
-        {/* Main Content */}
+        {/* Restaurant Information */}
         <View style={styles.content}>
           <Text style={styles.category}>
             {restaurant.cuisine} · {restaurant.category}
@@ -226,7 +261,7 @@ const RestaurantDetails = ({
             </View>
           </View>
 
-          {/* Delivery Offer */}
+          {/* Delivery Banner */}
           <View style={styles.deliveryBanner}>
             <Ionicons
               name="bicycle-outline"
@@ -241,134 +276,118 @@ const RestaurantDetails = ({
                 : ""}
             </Text>
           </View>
+        </View>
 
-          {/* Menu Categories */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.categoriesScroll}
-            contentContainerStyle={styles.categoriesContainer}
-          >
-            {restaurant.menuSections.map((section) => (
-              <TouchableOpacity
-                key={section.id}
-                style={[
-                  styles.categoryChip,
-                  selectedSection === section.id &&
-                    styles.selectedCategoryChip,
-                ]}
-                onPress={() => scrollToSection(section.id)}
-                activeOpacity={0.8}
-              >
-                <Text
-                  style={[
-                    styles.categoryChipText,
-                    selectedSection === section.id &&
-                      styles.selectedCategoryChipText,
-                  ]}
-                >
-                  {section.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+        {/* Categories stay fixed below the restaurant information */}
+        <View style={styles.categoriesOriginal}>
+          {renderCategories()}
+        </View>
+      </View>
 
-          {/* Menu Sections */}
-          <View style={styles.menuContainer}>
-            {restaurant.menuSections.map((section) => (
-              <View
-                key={section.id}
-                style={styles.menuSection}
-                onLayout={(event) =>
-                  handleSectionLayout(section.id, event)
-                }
-              >
-                <Text style={styles.sectionTitle}>
-                  {section.name}
-                </Text>
+      {/* Only the Menu scrolls */}
+      <ScrollView
+        ref={scrollRef}
+        style={styles.menuScroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        contentInsetAdjustmentBehavior="never"
+      >
+        <View
+          style={styles.menuContainer}
+          onLayout={handleMenuLayout}
+        >
+          {restaurant.menuSections.map((section) => (
+            <View
+              key={section.id}
+              style={styles.menuSection}
+              onLayout={(event) => handleSectionLayout(section.id, event)}
+            >
+              <Text style={styles.sectionTitle}>
+                {section.name}
+              </Text>
 
-                {section.items.map((item) => {
-                  const quantity = itemCounts[item.id] || 0;
+              {section.items.map((item) => {
+                const quantity = itemCounts[item.id] || 0;
 
-                  return (
-                    <View
-                      key={item.id}
-                      style={styles.menuItem}
-                    >
-                      <View style={styles.itemInfo}>
-                        <View style={styles.itemNameRow}>
-                          <Text style={styles.itemName}>
-                            {item.name}
-                          </Text>
-
-                          {item.badge ? (
-                            <View style={styles.popularBadge}>
-                              <Text style={styles.popularBadgeText}>
-                                {item.badge}
-                              </Text>
-                            </View>
-                          ) : null}
-                        </View>
-
-                        <Text style={styles.itemDescription}>
-                          {item.description}
+                return (
+                  <View
+                    key={item.id}
+                    style={styles.menuItem}
+                  >
+                    {/* Item Information */}
+                    <View style={styles.itemInfo}>
+                      <View style={styles.itemNameRow}>
+                        <Text style={styles.itemName}>
+                          {item.name}
                         </Text>
 
-                        <Text style={styles.itemPrice}>
-                          ${item.price.toFixed(2)}
-                        </Text>
+                        {item.badge ? (
+                          <View style={styles.popularBadge}>
+                            <Text style={styles.popularBadgeText}>
+                              {item.badge}
+                            </Text>
+                          </View>
+                        ) : null}
                       </View>
 
-                      {/* Quantity Control */}
-                      <View style={styles.itemRight}>
-                        {quantity === 0 ? (
+                      <Text style={styles.itemDescription}>
+                        {item.description}
+                      </Text>
+
+                      <Text style={styles.itemPrice}>
+                        ${item.price.toFixed(2)}
+                      </Text>
+                    </View>
+
+                    {/* Quantity Control */}
+                    <View style={styles.itemRight}>
+                      {quantity === 0 ? (
+                        <TouchableOpacity
+                          style={styles.quantityControl}
+                          onPress={() => onAddItem(item.id)}
+                          activeOpacity={0.8}
+                        >
+                          <Ionicons
+                            name="add"
+                            size={s(19)}
+                            color="#FFFFFF"
+                          />
+                        </TouchableOpacity>
+                      ) : (
+                        <View style={styles.quantityControl}>
                           <TouchableOpacity
-                            style={styles.quantityControl}
-                            onPress={() => onAddItem(item.id)}
-                            activeOpacity={0.8}
+                            onPress={() => onRemoveItem(item.id)}
+                            activeOpacity={0.7}
                           >
                             <Ionicons
-                              name="add"
-                              size={s(19)}
+                              name="trash-outline"
+                              size={s(13)}
                               color="#FFFFFF"
                             />
                           </TouchableOpacity>
-                        ) : (
-                          <View style={styles.quantityControl}>
-                            <TouchableOpacity
-                              onPress={() => onRemoveItem(item.id)}
-                              activeOpacity={0.7}
-                            >
-                              <Ionicons
-                                name="trash-outline"
-                                size={s(13)}
-                                color="#FFFFFF"
-                              />
-                            </TouchableOpacity>
 
-                            <Text style={styles.quantityControlText}>
-                              {quantity}
-                            </Text>
+                          <Text style={styles.quantityControlText}>
+                            {quantity}
+                          </Text>
 
-                            <TouchableOpacity
-                              onPress={() => onAddItem(item.id)}
-                              activeOpacity={0.7}
-                            >
-                              <Ionicons
-                                name="add"
-                                size={s(17)}
-                                color="#FFFFFF"
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        )}
-                      </View>
+                          <TouchableOpacity
+                            onPress={() => onAddItem(item.id)}
+                            activeOpacity={0.7}
+                          >
+                            <Ionicons
+                              name="add"
+                              size={s(17)}
+                              color="#FFFFFF"
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      )}
                     </View>
-                  );
-                })}
-              </View>
-            ))}
-          </View>
+                  </View>
+                );
+              })}
+            </View>
+          ))}
         </View>
       </ScrollView>
 
@@ -391,7 +410,9 @@ const RestaurantDetails = ({
             color="#FFFFFF"
           />
 
-          <Text style={styles.cartText}>View cart</Text>
+          <Text style={styles.cartText}>
+            View cart
+          </Text>
 
           <View style={{ flex: 1 }} />
 
@@ -406,20 +427,34 @@ const RestaurantDetails = ({
 
 export default RestaurantDetails;
 
+// ========================================
+// STYLES
+// ========================================
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f4f1f7",
   },
 
+  fixedHeader: {
+    backgroundColor: "#f4f1f7",
+    zIndex: 2,
+    elevation: 2,
+  },
+
   scrollContent: {
-    paddingTop: 0,
     paddingBottom: s(100),
   },
 
+  menuScroll: {
+    flex: 1,
+  },
+
+  // Hero Image
   heroImage: {
     width: "100%",
-    height: s(280),
+    height: s(230),
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
@@ -457,14 +492,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  // Restaurant Content
   content: {
     backgroundColor: "#f4f1f7",
     marginTop: -s(25),
     borderTopLeftRadius: s(28),
     borderTopRightRadius: s(28),
-    paddingTop: s(20),
+    paddingTop: s(16),
     paddingHorizontal: s(20),
-    paddingBottom: s(35),
+    paddingBottom: s(10),
   },
 
   category: {
@@ -477,9 +513,10 @@ const styles = StyleSheet.create({
     fontSize: s(23),
     fontWeight: "900",
     color: "#17231D",
-    marginBottom: s(16),
+    marginBottom: s(12),
   },
 
+  // Restaurant Stats
   statsCard: {
     height: s(54),
     backgroundColor: "#FFFFFF",
@@ -489,7 +526,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    marginBottom: s(13),
+    marginBottom: s(10),
   },
 
   statItem: {
@@ -522,6 +559,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#E3E1D8",
   },
 
+  // Delivery Banner
   deliveryBanner: {
     height: s(35),
     backgroundColor: "#F9E9B8",
@@ -539,14 +577,17 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
 
-  categoriesScroll: {
-    marginHorizontal: -s(20),
+  // Fixed Categories
+  categoriesOriginal: {
+    backgroundColor: "#f4f1f7",
+    marginTop: s(2),
+    borderBottomWidth: 1,
+    borderBottomColor: "#E0DED5",
   },
 
   categoriesContainer: {
     paddingHorizontal: s(20),
-    paddingTop: s(25),
-    paddingBottom: s(12),
+    paddingVertical: s(10),
     gap: s(8),
   },
 
@@ -574,8 +615,8 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // Menu Container
   menuContainer: {
-    marginHorizontal: -s(20),
     borderTopWidth: 1,
     borderColor: "#E0DED5",
     paddingHorizontal: s(20),
@@ -593,6 +634,7 @@ const styles = StyleSheet.create({
     marginBottom: s(14),
   },
 
+  // Menu Items
   menuItem: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -654,6 +696,7 @@ const styles = StyleSheet.create({
     paddingBottom: s(2),
   },
 
+  // Quantity Control
   quantityControl: {
     minWidth: s(77),
     height: s(30),
@@ -673,6 +716,7 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
 
+  // Cart Bar
   cartBar: {
     position: "absolute",
     bottom: s(12),
