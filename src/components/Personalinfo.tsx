@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View, TouchableOpacity, TextInput } from 'react-native'
 import React, { useState } from 'react'
 import { s, vs } from 'react-native-size-matters'
+import { useAuthContext } from "../context/AppContexts";
 
 const Personalinfo = () => {
-    const info = {name:"Alex", email:"alex@gmail.com", phone:"Not added"}
+    const { user } = useAuthContext();
     const [editing, setEditing] = useState(false);
     console.log(editing)
   return (
@@ -23,21 +24,21 @@ const Personalinfo = () => {
                  
             <View style={styles.infoCont}>
                 <Text style={{color:"gray"}}>Name</Text>
-                <Text>{info.name}</Text>
+                <Text>{user?.name || "Not added"}</Text>
             </View>
 
             <View style={styles.divider}></View>
 
             <View style={styles.infoCont}>
                 <Text style={{color:"gray"}}>Email</Text>
-                <Text>{info.email}</Text>
+                <Text>{user?.email || "Not added"}</Text>
             </View>
 
             <View style={styles.divider}></View>
 
             <View style={styles.infoCont}>
                 <Text style={{color:"gray"}}>Phone</Text>
-                <Text>{info.phone}</Text>
+                <Text>{user?.phone || "Not added"}</Text>
             </View>
 
         
@@ -49,9 +50,9 @@ const Personalinfo = () => {
             editing && (
                 <>
                     <Text style={{marginBottom:s(6), fontWeight:600}}>Full name</Text>
-                    <TextInput style={styles.input} placeholder={info.name}/>
+                    <TextInput style={styles.input} placeholder={user?.name || "Full name"}/>
                     <Text style={{marginBottom:s(6), fontWeight:600}}>phone</Text>
-                    <TextInput style={styles.input} placeholder='+1 555 010 2030'/>
+                    <TextInput style={styles.input} placeholder={user?.phone || "Phone number"}/>
                     <View style={styles.btns}>
                         <TouchableOpacity style={styles.saveBtn} onPress={()=>setEditing(!editing)}>
                             <Text style={{color:"white", fontWeight:600}}>Save Changes</Text>

@@ -26,8 +26,6 @@ const paymentMethods = [
 ];
 
 
-
-
 const PaymentAndNotifications = () => {
 
   const [selectedPayment, setSelectedPayment] = useState("Apple Pay");

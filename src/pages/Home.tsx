@@ -45,7 +45,7 @@ const Home = ({
         contentContainerStyle={styles.scrollContent}
       >
       
-
+        <Header />
         <SearchBar
           value={searchText}
           onChangeText={(text) => {

@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import axios from "axios";
+import type { User } from "../context/AppContexts";
+
 import {
   View,
   Text,
@@ -12,20 +15,17 @@ import {
 } from "react-native";
 
 interface SignInProps {
-  onCreateAccount?: () => void;
-  onSignIn?: (email: string, password: string) => void;
+  onCreateAccount?: (user: User) => void;
+  onSignIn?: (user: User) => void;
 }
 
-export default function SignIn({
-  onCreateAccount,
-  onSignIn,
-}: SignInProps) {
+export default function SignIn({ onCreateAccount, onSignIn }: SignInProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSignIn = () => {
+  const handleSignIn = async () => {
     if (!email.trim() || !password) {
       setError("Please fill in all fields");
       return;
@@ -36,8 +36,31 @@ export default function SignIn({
       return;
     }
 
-    setError("");
-    onSignIn?.(email.trim(), password);
+    try {
+      setError("");
+
+      const response = await axios.get(
+        "https://6b0dd939895470b8a1610aba.mockapi.io/api/v1/users",
+      );
+
+      const users = response.data;
+
+      const user = users.find(
+        (item: any) =>
+          item.email === email.trim() && item.password === password,
+      );
+
+      if (user) {
+        console.log("Login successful:", user);
+        onSignIn?.(user);
+        
+      } else {
+        setError("Invalid email or password");
+      }
+    } catch (error) {
+      console.log("Login error:", error);
+      setError("Something went wrong. Please try again.");
+    }
   };
 
   return (
@@ -54,7 +77,6 @@ export default function SignIn({
           keyboardDismissMode="on-drag"
         >
           <View style={styles.content}>
-
             {/* Logo */}
             <Text style={styles.logo}>
               Dash<Text style={styles.logoDot}>.</Text>
@@ -71,7 +93,6 @@ export default function SignIn({
 
             {/* Form */}
             <View style={styles.form}>
-
               {/* Email */}
               <Text style={styles.label}>Email Address</Text>
               <TextInput
@@ -112,9 +133,7 @@ export default function SignIn({
               </View>
 
               {/* Error */}
-              {error ? (
-                <Text style={styles.error}>{error}</Text>
-              ) : null}
+              {error ? <Text style={styles.error}>{error}</Text> : null}
 
               {/* Sign In Button */}
               <TouchableOpacity
@@ -122,24 +141,17 @@ export default function SignIn({
                 onPress={handleSignIn}
                 activeOpacity={0.85}
               >
-                <Text style={styles.mainButtonText}>
-                  Sign In
-                </Text>
+                <Text style={styles.mainButtonText}>Sign In</Text>
               </TouchableOpacity>
 
               {/* Footer */}
               <View style={styles.footer}>
-                <Text style={styles.footerText}>
-                  New to Dash?{" "}
-                </Text>
+                <Text style={styles.footerText}>New to Dash? </Text>
 
                 <TouchableOpacity onPress={onCreateAccount}>
-                  <Text style={styles.linkText}>
-                    Create Account
-                  </Text>
+                  <Text style={styles.linkText}>Create Account</Text>
                 </TouchableOpacity>
               </View>
-
             </View>
           </View>
         </ScrollView>
@@ -160,8 +172,8 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    justifyContent: "center",
-    paddingVertical: 30,
+    // justifyContent: "center",
+    paddingVertical: 40,
   },
 
   content: {
@@ -176,7 +188,7 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     color: "#111B19",
     letterSpacing: -1,
-    marginBottom: 65,
+    marginBottom: 50,
   },
 
   logoDot: {

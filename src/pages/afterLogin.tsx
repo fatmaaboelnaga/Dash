@@ -15,6 +15,7 @@ import PaymentAndNotifications from "../components/PaymentAndNotifications";
 import OrderHistory from "../components/OrderHistory";
 import Password from "../components/Password";
 import SignOut from "../components/SignOut";
+import { useAuthContext } from "../context/AppContexts";
 
 type AfterLoginProps = {
   favoriteRestaurantIds: string[];
@@ -22,11 +23,15 @@ type AfterLoginProps = {
   onSelectRestaurant: (restaurantId: string) => void;
 };
 
+
 const AfterLogin = ({
   favoriteRestaurantIds,
   onToggleFavorite,
   onSelectRestaurant,
 }: AfterLoginProps) => {
+
+  const { user } = useAuthContext();
+
   return (
     <ScrollView style={styles.afterLoginCont}>
       <View style={styles.header}>
@@ -69,7 +74,7 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    paddingTop: s(60),
+    paddingTop: s(45),
     paddingBottom: s(20),
   },
 

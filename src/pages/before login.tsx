@@ -115,19 +115,19 @@ const styles = StyleSheet.create({
 
   header: {
     paddingHorizontal: 22,
-    paddingTop: 60,
+    paddingTop: 50,
     paddingBottom: 20,
   },
 
   headerTitle: {
-    fontSize: 25,
+    fontSize: 30,
     fontWeight: '700',
     color: '#171717',
   },
 
   content: {
     paddingHorizontal: 20,
-    paddingTop: 120,
+    paddingTop: 60,
     paddingBottom: 10,
   },
 

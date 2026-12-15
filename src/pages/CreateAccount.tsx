@@ -1,5 +1,6 @@
-
 import React, { useState } from "react";
+import axios from "axios";
+import type { User } from "../context/AppContexts";
 import {
   View,
   Text,
@@ -10,15 +11,12 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from "react-native";
 
 interface CreateAccountProps {
-  onSignIn?: () => void;
-  onCreateAccount?: (
-    name: string,
-    email: string,
-    password: string
-  ) => void;
+  onSignIn?: (user: User) => void;
+  onCreateAccount?: (user: User) => void;
 }
 
 export default function CreateAccount({
@@ -31,7 +29,28 @@ export default function CreateAccount({
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const handleCreateAccount = () => {
+  const usersUrl = "https://6b0dd939895470b8a1610aba.mockapi.io/api/v1/users";
+
+  const postUser = async () => {
+    const joiningDate = new Date().toISOString();
+    try {
+      const response = await axios.post(usersUrl, {
+        joinedAt: joiningDate,
+        name: name.trim(),
+        email: email.trim(),
+        password: password,
+      });
+      if (response.status === 201) {
+        Alert.alert("Success", "Account created successfully!");
+        onCreateAccount?.(response.data);;
+      }
+    } catch (error: any) {
+      console.log("ERROR MESSAGE:", error.message);
+    }
+  };
+
+  const handleCreateAccount = async () => {
+    console.log("CREATE ACCOUNT SCREEN RENDERED");
     if (!name.trim() || !email.trim() || !password) {
       setError("Please fill in all fields");
       return;
@@ -46,9 +65,9 @@ export default function CreateAccount({
       setError("Password must be at least 8 characters");
       return;
     }
-
     setError("");
-    onCreateAccount?.(name.trim(), email.trim(), password);
+    // onCreateAccount?.(name.trim(), email.trim(), password);
+    await postUser();
   };
 
   return (
@@ -65,7 +84,6 @@ export default function CreateAccount({
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-
             {/* Logo */}
             <Text style={styles.logo}>
               Dash<Text style={styles.logoDot}>.</Text>
@@ -73,9 +91,7 @@ export default function CreateAccount({
 
             {/* Heading */}
             <View style={styles.heading}>
-              <Text style={styles.title}>
-                Create your Account
-              </Text>
+              <Text style={styles.title}>Create your Account</Text>
 
               <Text style={styles.subtitle}>
                 Save addresses, reorder favorites and keep every receipt.
@@ -84,7 +100,6 @@ export default function CreateAccount({
 
             {/* Form */}
             <View style={styles.form}>
-
               {/* Full Name */}
               <Text style={styles.label}>Full Name</Text>
               <TextInput
@@ -138,9 +153,7 @@ export default function CreateAccount({
               </View>
 
               {/* Error */}
-              {error ? (
-                <Text style={styles.error}>{error}</Text>
-              ) : null}
+              {error ? <Text style={styles.error}>{error}</Text> : null}
 
               {/* Create Account Button */}
               <TouchableOpacity
@@ -148,23 +161,16 @@ export default function CreateAccount({
                 onPress={handleCreateAccount}
                 activeOpacity={0.85}
               >
-                <Text style={styles.mainButtonText}>
-                  Create Account
-                </Text>
+                <Text style={styles.mainButtonText}>Create Account</Text>
               </TouchableOpacity>
 
               {/* Footer */}
               <View style={styles.footer}>
-                <Text style={styles.footerText}>
-                  Already have an account?{" "}
-                </Text>
+                <Text style={styles.footerText}>Already have an account? </Text>
                 <TouchableOpacity onPress={onSignIn}>
-                  <Text style={styles.linkText}>
-                    Sign In
-                  </Text>
+                  <Text style={styles.linkText}>Sign In</Text>
                 </TouchableOpacity>
               </View>
-
             </View>
           </View>
         </ScrollView>
@@ -201,7 +207,7 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     color: "#111B19",
     letterSpacing: -1,
-    marginBottom: 65,
+    marginBottom: 50,
   },
 
   logoDot: {
@@ -209,7 +215,7 @@ const styles = StyleSheet.create({
   },
 
   heading: {
-    marginBottom: 42,
+    marginBottom: 30,
   },
 
   title: {

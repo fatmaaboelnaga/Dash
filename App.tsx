@@ -1,19 +1,10 @@
 import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import MainStackNavigator from "./src/navigation/MainStackNavigator";
+import { createStackNavigator } from "@react-navigation/stack";
 import { AppProviders } from "./src/context/AppContexts";
-
-// export default function App() {
-//   return (
-//     <NavigationContainer>
-//         <MainStackNavigator />
-//     </NavigationContainer>
-//     // <OrderStatus />
-//   )
-// }
-
-// const styles = StyleSheet.create({
-// });
+import Home from "./src/pages/Home";
+import SignIn from './src/pages/SignIn';
 
 export default function App() {
   return (

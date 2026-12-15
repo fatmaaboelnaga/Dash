@@ -15,6 +15,8 @@ import restaurants from "../data/restaurants.json";
 import { useCartContext, useFavoritesContext } from "../context/AppContexts";
 import { RootStackParamList } from "./type";
 
+import { useAuthContext } from "../context/AppContexts";
+
 const Stack = createStackNavigator<RootStackParamList>();
 
 function RestaurantDetailsScreen({
@@ -80,9 +82,15 @@ function CheckoutScreen({
 function SignInScreen({
   navigation,
 }: StackScreenProps<RootStackParamList, "SignIn">) {
+  const { login } = useAuthContext();
+
   return (
     <SignIn
       onCreateAccount={() => navigation.navigate("CreateAccount")}
+      onSignIn={(user) => {
+        login(user);
+        navigation.navigate("MyTabs", { screen: "Home" });
+      }}
     />
   );
 }
@@ -90,9 +98,15 @@ function SignInScreen({
 function CreateAccountScreen({
   navigation,
 }: StackScreenProps<RootStackParamList, "CreateAccount">) {
+  const { login } = useAuthContext();
+
   return (
     <CreateAccount
       onSignIn={() => navigation.navigate("SignIn")}
+      onCreateAccount={(user) => {
+        login(user);
+        navigation.navigate("MyTabs", { screen: "Home" });
+      }}
     />
   );
 }

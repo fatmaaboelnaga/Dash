@@ -1,55 +1,43 @@
-
+import { useAuthContext } from "../context/AppContexts";
 import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 
 import { s } from "react-native-size-matters";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 const Header = () => {
+  const { deliveryAddress } = useAuthContext();
+  const navigation = useNavigation<any>();
+
   return (
     <View style={styles.container}>
-
       {/* Delivery Address */}
-      <TouchableOpacity style={styles.addressContainer}>
-
+      <TouchableOpacity
+        style={styles.addressContainer}
+        onPress={() => navigation.navigate("Account")}
+      >
         <View style={styles.locationIcon}>
-          <Ionicons
-            name="location-outline"
-            size={s(20)}
-            color="white"
-          />
+          <Ionicons name="location-outline" size={s(20)} color="white" />
         </View>
 
         <View>
-          <Text style={styles.deliverText}>
-            Deliver to
-          </Text>
+          <Text style={styles.deliverText}>Deliver to</Text>
 
           <View style={styles.addressRow}>
             <Text style={styles.addressText}>
-              221 Harbor St
+              {deliveryAddress || "Add address"}
             </Text>
 
-            <Ionicons
-              name="chevron-down"
-              size={s(14)}
-              color="#17231D"
-            />
+            <Ionicons name="chevron-down" size={s(14)} color="#17231D" />
           </View>
         </View>
-
       </TouchableOpacity>
 
       {/* Logo */}
       <Text style={styles.logo}>
         dash<Text style={styles.dot}>.</Text>
       </Text>
-
     </View>
   );
 };

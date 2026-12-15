@@ -1,11 +1,13 @@
-
 import React from "react";
 import {
   createBottomTabNavigator,
   BottomTabNavigationProp,
   BottomTabScreenProps,
 } from "@react-navigation/bottom-tabs";
-import { CompositeNavigationProp, useNavigation } from "@react-navigation/native";
+import {
+  CompositeNavigationProp,
+  useNavigation,
+} from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +20,8 @@ import BeforeLogin from "../pages/before login";
 
 import { useFavoritesContext } from "../context/AppContexts";
 import { RootStackParamList, TabParamList } from "./type";
+import AfterLogin from "../pages/afterLogin";
+import { useAuthContext } from "../context/AppContexts";
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -91,13 +95,25 @@ function OrdersScreen({
 }
 
 function AccountScreen() {
-  return <BeforeLogin />;
-}
+  const openRestaurant = useOpenRestaurant();
+  const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
+  const { isLoggedIn } = useAuthContext();
 
+  return isLoggedIn ? (
+    <AfterLogin
+      favoriteRestaurantIds={favoriteRestaurantIds}
+      onToggleFavorite={toggleFavorite}
+      onSelectRestaurant={openRestaurant}
+    />
+  ) : (
+    <BeforeLogin />
+  );
+}
 const icon =
   (name: React.ComponentProps<typeof Ionicons>["name"]) =>
-  ({ color }: { color: string }) =>
-    <Ionicons name={name} size={25} color={color} />;
+  ({ color }: { color: string }) => (
+    <Ionicons name={name} size={25} color={color} />
+  );
 
 export default function BottomTapsNavigator() {
   const insets = useSafeAreaInsets();
