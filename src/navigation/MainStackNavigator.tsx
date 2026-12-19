@@ -30,13 +30,19 @@ function RestaurantDetailsScreen({
   route,
 }: StackScreenProps<RootStackParamList, "RestaurantDetails">) {
   const restaurant = restaurants.find(
-    (r) => r.id === route.params.restaurantId,
+    (r) => r.id === route.params.restaurantId
   );
 
-  const { itemCounts, cartRestaurantId, cartItems, handleAddItem, removeItem } =
-    useCartContext();
+  const {
+    itemCounts,
+    cartRestaurantId,
+    cartItems,
+    handleAddItem,
+    removeItem,
+  } = useCartContext();
 
-  const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
+  const { favoriteRestaurantIds, toggleFavorite } =
+    useFavoritesContext();
 
   if (!restaurant) return null;
 
@@ -45,10 +51,14 @@ function RestaurantDetailsScreen({
       restaurant={restaurant}
       onBack={() => navigation.goBack()}
       itemCounts={cartRestaurantId === restaurant.id ? itemCounts : {}}
-      onAddItem={(itemId: string) => handleAddItem(itemId, restaurant.id)}
+      onAddItem={(itemId: string) =>
+        handleAddItem(itemId, restaurant.id)
+      }
       onRemoveItem={removeItem}
       onViewCart={() => {
-        if (cartItems.length > 0) navigation.navigate("Checkout");
+        if (cartItems.length > 0) {
+          navigation.navigate("Checkout");
+        }
       }}
       favoriteRestaurantIds={favoriteRestaurantIds}
       onToggleFavorite={toggleFavorite}
@@ -71,25 +81,32 @@ function CheckoutScreen({
 
   if (!cartRestaurant) return null;
 
-  const handlePlaceOrder = () => {
-    // Check whether the user is logged in
+  // Receive the actual total from Checkout
+  const handlePlaceOrder = (checkoutTotal: number) => {
     if (!isLoggedIn) {
-      Alert.alert("Login Required", "Please sign in to place your order.", [
-        {
-          text: "OK",
-          onPress: () => navigation.navigate("SignIn"),
-        },
-      ]);
+      Alert.alert(
+        "Login Required",
+        "Please sign in to place your order.",
+        [
+          {
+            text: "OK",
+            onPress: () => navigation.navigate("SignIn"),
+          },
+        ]
+      );
 
       return;
     }
 
-    // User is logged in, so place the order
-    placeOrder();
+    // Save the order with its actual Checkout total
+    placeOrder(checkoutTotal);
 
     navigation.reset({
       index: 1,
-      routes: [{ name: "MyTabs" }, { name: "OrderStatus" }],
+      routes: [
+        { name: "MyTabs" },
+        { name: "OrderStatus" },
+      ],
     });
   };
 
@@ -138,8 +155,6 @@ function CreateAccountScreen({
       onSignIn={() => navigation.goBack()}
       onCreateAccount={(user) => {
         login(user);
-
-        // Go back past SignIn to Checkout
         navigation.pop(2);
       }}
     />
@@ -155,7 +170,9 @@ function OrderStatusScreen({
 
   return (
     <OrderStatus
-      onBack={() => navigation.navigate("MyTabs", { screen: "Home" })}
+      onBack={() =>
+        navigation.navigate("MyTabs", { screen: "Home" })
+      }
       estimatedArrival={latestOrder?.estimatedTime}
     />
   );
@@ -176,15 +193,35 @@ export default function MainStackNavigator() {
         initialRouteName="MyTabs"
         screenOptions={{ headerShown: false }}
       >
-        <Stack.Screen name="MyTabs" component={BottomTapsNavigator} />
+        <Stack.Screen
+          name="MyTabs"
+          component={BottomTapsNavigator}
+        />
+
         <Stack.Screen
           name="RestaurantDetails"
           component={RestaurantDetailsScreen}
         />
-        <Stack.Screen name="Checkout" component={CheckoutScreen} />
-        <Stack.Screen name="OrderStatus" component={OrderStatusScreen} />
-        <Stack.Screen name="SignIn" component={SignInScreen} />
-        <Stack.Screen name="CreateAccount" component={CreateAccountScreen} />
+
+        <Stack.Screen
+          name="Checkout"
+          component={CheckoutScreen}
+        />
+
+        <Stack.Screen
+          name="OrderStatus"
+          component={OrderStatusScreen}
+        />
+
+        <Stack.Screen
+          name="SignIn"
+          component={SignInScreen}
+        />
+
+        <Stack.Screen
+          name="CreateAccount"
+          component={CreateAccountScreen}
+        />
       </Stack.Navigator>
 
       <CartModal

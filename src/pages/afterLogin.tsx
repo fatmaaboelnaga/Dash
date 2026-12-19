@@ -4,11 +4,13 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Alert,
 } from "react-native";
+
 import axios from "axios";
-import { Alert } from "react-native";
 import { s } from "react-native-size-matters";
 import React from "react";
+
 import UserInfo from "../components/UserInfo";
 import Personalinfo from "../components/Personalinfo";
 import SavedAddresses from "../components/SavedAddresses";
@@ -17,6 +19,7 @@ import PaymentAndNotifications from "../components/PaymentAndNotifications";
 import OrderHistory from "../components/OrderHistory";
 import Password from "../components/Password";
 import SignOut from "../components/SignOut";
+
 import { useAuthContext } from "../context/AppContexts";
 
 type AfterLoginProps = {
@@ -49,7 +52,7 @@ const AfterLogin = ({
 
             try {
               await axios.delete(
-                `https://6b0dd939895470b8a1610aba.mockapi.io/api/v1/users/${user.id}`,
+                `https://6b0dd939895470b8a1610aba.mockapi.io/api/v1/users/${user.id}`
               );
 
               logout();
@@ -61,7 +64,7 @@ const AfterLogin = ({
             }
           },
         },
-      ],
+      ]
     );
   };
 
@@ -72,17 +75,19 @@ const AfterLogin = ({
       </View>
 
       <View style={styles.userInfoCont}>
-        <UserInfo />
+        <UserInfo favoriteCount={favoriteRestaurantIds.length} />
       </View>
 
       <Personalinfo />
 
       <SavedAddresses />
+
       <Favorites
         favoriteRestaurantIds={favoriteRestaurantIds}
         onToggleFavorite={onToggleFavorite}
         onSelectRestaurant={onSelectRestaurant}
       />
+
       <PaymentAndNotifications />
 
       <OrderHistory />
@@ -115,9 +120,11 @@ const styles = StyleSheet.create({
     fontSize: s(30),
     fontWeight: "700",
   },
+
   userInfoCont: {
     alignItems: "center",
   },
+
   delAcc: {
     color: "#ca3939",
     marginBottom: s(70),
