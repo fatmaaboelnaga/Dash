@@ -1,6 +1,6 @@
 import { useState } from "react";
 import restaurants from "../data/restaurants.json";
-import type { Order } from "../pages/orders"; 
+import type { Order } from "../pages/orders";
 
 export default function useCart() {
   const [itemCounts, setItemCounts] = useState<Record<string, number>>({});
@@ -60,27 +60,59 @@ export default function useCart() {
     setItemCounts((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
 
   const placeOrder = () => {
-    if (!cartRestaurant||cartItems.length === 0) return; 
+    if (!cartRestaurant || cartItems.length === 0) return;
+
+    const now = Date.now();
+    const orderId = now.toString();
+    const orderNum = "#" + orderId.slice(-6);
+
+    const arrivalDate = new Date(now + 30 * 60 * 1000);
+    const estimatedTime = arrivalDate.toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+
     const itemsCount = cartItems.reduce(
-      (sum, item) => sum + item.quantity,0
-    ); 
+      (sum, item) => sum + item.quantity,
+      0
+    );
     const itemsTotal = cartItems.reduce(
-      (sum, item) => sum + item.price * item.quantity,0
-    ); 
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
     const totalPrice = itemsTotal + (cartRestaurant.deliveryFee || 0);
 
     const newOrder: Order = {
-      id: Date.now().toString(),
-      restaurantName: cartRestaurant.name, 
-      restaurantImage: cartRestaurant.image, 
-      itemsCount, 
-      totalPrice, 
-      status: "Delivered", 
-    }; 
+      id: orderId,
+      orderNum,
+      restaurantName: cartRestaurant.name,
+      restaurantImage: cartRestaurant.image,
+      itemsCount,
+      totalPrice,
+      status: "Order confirmed",
+      estimatedTime,
+      items: cartItems,
+    };
 
     setOrders((prev) => [newOrder, ...prev]);
     setItemCounts({});
-    setCartRestaurantId(null); 
+    setCartRestaurantId(null);
+
+    const nextStatuses = [
+      "Preparing your food",
+      "On the way",
+      "Delivered",
+    ];
+
+    nextStatuses.forEach((nextStatus, index) => {
+      setTimeout(() => {
+        setOrders((prev) =>
+          prev.map((o) =>
+            o.id === orderId ? { ...o, status: nextStatus } : o
+          )
+        );
+      }, (index + 1) * 3000);
+    });
   };
 
   return {
@@ -96,6 +128,6 @@ export default function useCart() {
     handleKeepCurrentCart,
     removeItem,
     increaseCartItem,
-    placeOrder, 
+    placeOrder,
   };
 }
