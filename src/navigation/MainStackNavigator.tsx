@@ -1,7 +1,9 @@
-
 import React from "react";
 import { Alert } from "react-native";
-import { createStackNavigator, StackScreenProps } from "@react-navigation/stack";
+import {
+  createStackNavigator,
+  StackScreenProps,
+} from "@react-navigation/stack";
 
 import BottomTapsNavigator from "./BottomTapsNavigator";
 import RestaurantDetails from "../pages/RestaurantDetails";
@@ -28,16 +30,11 @@ function RestaurantDetailsScreen({
   route,
 }: StackScreenProps<RootStackParamList, "RestaurantDetails">) {
   const restaurant = restaurants.find(
-    (r) => r.id === route.params.restaurantId
+    (r) => r.id === route.params.restaurantId,
   );
 
-  const {
-    itemCounts,
-    cartRestaurantId,
-    cartItems,
-    handleAddItem,
-    removeItem,
-  } = useCartContext();
+  const { itemCounts, cartRestaurantId, cartItems, handleAddItem, removeItem } =
+    useCartContext();
 
   const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
 
@@ -77,16 +74,12 @@ function CheckoutScreen({
   const handlePlaceOrder = () => {
     // Check whether the user is logged in
     if (!isLoggedIn) {
-      Alert.alert(
-        "Login Required",
-        "Please sign in to place your order.",
-        [
-          {
-            text: "OK",
-            onPress: () => navigation.navigate("SignIn"),
-          },
-        ]
-      );
+      Alert.alert("Login Required", "Please sign in to place your order.", [
+        {
+          text: "OK",
+          onPress: () => navigation.navigate("SignIn"),
+        },
+      ]);
 
       return;
     }
@@ -125,8 +118,11 @@ function SignInScreen({
       onSignIn={(user) => {
         login(user);
 
-        // Return to the previous screen (Checkout)
-        navigation.goBack();
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        } else {
+          navigation.replace("MyTabs");
+        }
       }}
     />
   );

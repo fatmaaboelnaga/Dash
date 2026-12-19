@@ -7,21 +7,12 @@ const FavoritesContext = createContext<ReturnType<typeof useFavorites> | null>(
 );
 const CartContext = createContext<ReturnType<typeof useCart> | null>(null);
 
-interface AuthContextType {
-  isLoggedIn: boolean;
-  user: User | null;
-  login: (user: User) => void;
-  logout: () => void;
-}
-
-interface AuthContextType {
-  isLoggedIn: boolean;
-  user: User | null;
-  login: (user: User) => void;
-  logout: () => void;
-  deliveryAddress: string;
-  saveDeliveryAddress: (address: string) => void;
-}
+// interface AuthContextType {
+//   isLoggedIn: boolean;
+//   user: User | null;
+//   login: (user: User) => void;
+//   logout: () => void;
+// }
 
 export interface User {
   id: string;
@@ -32,6 +23,17 @@ export interface User {
   deliveryAddress?: string;
   phone?: string;
 }
+
+
+interface AuthContextType {
+  isLoggedIn: boolean;
+  user: User | null;
+  login: (user: User) => void;
+  logout: () => void;
+  deliveryAddress: string;
+  saveDeliveryAddress: (address: string) => void;
+}
+
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
