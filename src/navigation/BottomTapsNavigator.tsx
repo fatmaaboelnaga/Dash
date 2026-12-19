@@ -94,6 +94,7 @@ function OrdersScreen({
   return <Orders orderSomething={() => navigation.navigate("Home")} />;
 }
 
+
 function AccountScreen() {
   const openRestaurant = useOpenRestaurant();
   const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();

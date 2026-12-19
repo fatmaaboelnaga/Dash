@@ -61,6 +61,7 @@ function CheckoutScreen({
     cartItems,
     increaseCartItem,
     removeItem,
+    placeOrder,
   } = useCartContext();
 
   if (!cartRestaurant) return null;
@@ -73,12 +74,17 @@ function CheckoutScreen({
       onAddMoreItems={() => navigation.goBack()}
       onIncreaseItem={increaseCartItem}
       onDecreaseItem={removeItem}
-      onPlaceOrder={() => navigation.navigate("OrderStatus")}
+      onPlaceOrder={() => {
+        placeOrder();
+        navigation.reset({
+          index: 1,
+          routes: [{ name: "MyTabs" }, { name: "OrderStatus" }],
+        });
+      }}
       onSignIn={() => navigation.navigate("SignIn")}
     />
   );
 }
-
 function SignInScreen({
   navigation,
 }: StackScreenProps<RootStackParamList, "SignIn">) {
