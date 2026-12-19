@@ -1,5 +1,6 @@
 
 import React from "react";
+import { Alert } from "react-native";
 import { createStackNavigator, StackScreenProps } from "@react-navigation/stack";
 
 import BottomTapsNavigator from "./BottomTapsNavigator";
@@ -12,10 +13,13 @@ import CreateAccount from "../pages/CreateAccount";
 import CartModal from "../components/CartModal";
 import restaurants from "../data/restaurants.json";
 
-import { useCartContext, useFavoritesContext } from "../context/AppContexts";
-import { RootStackParamList } from "./type";
+import {
+  useCartContext,
+  useFavoritesContext,
+  useAuthContext,
+} from "../context/AppContexts";
 
-import { useAuthContext } from "../context/AppContexts";
+import { RootStackParamList } from "./type";
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -23,7 +27,9 @@ function RestaurantDetailsScreen({
   navigation,
   route,
 }: StackScreenProps<RootStackParamList, "RestaurantDetails">) {
-  const restaurant = restaurants.find((r) => r.id === route.params.restaurantId);
+  const restaurant = restaurants.find(
+    (r) => r.id === route.params.restaurantId
+  );
 
   const {
     itemCounts,
@@ -64,7 +70,35 @@ function CheckoutScreen({
     placeOrder,
   } = useCartContext();
 
+  const { isLoggedIn } = useAuthContext();
+
   if (!cartRestaurant) return null;
+
+  const handlePlaceOrder = () => {
+    // Check whether the user is logged in
+    if (!isLoggedIn) {
+      Alert.alert(
+        "Login Required",
+        "Please sign in to place your order.",
+        [
+          {
+            text: "OK",
+            onPress: () => navigation.navigate("SignIn"),
+          },
+        ]
+      );
+
+      return;
+    }
+
+    // User is logged in, so place the order
+    placeOrder();
+
+    navigation.reset({
+      index: 1,
+      routes: [{ name: "MyTabs" }, { name: "OrderStatus" }],
+    });
+  };
 
   return (
     <Checkout
@@ -74,17 +108,12 @@ function CheckoutScreen({
       onAddMoreItems={() => navigation.goBack()}
       onIncreaseItem={increaseCartItem}
       onDecreaseItem={removeItem}
-      onPlaceOrder={() => {
-        placeOrder();
-        navigation.reset({
-          index: 1,
-          routes: [{ name: "MyTabs" }, { name: "OrderStatus" }],
-        });
-      }}
+      onPlaceOrder={handlePlaceOrder}
       onSignIn={() => navigation.navigate("SignIn")}
     />
   );
 }
+
 function SignInScreen({
   navigation,
 }: StackScreenProps<RootStackParamList, "SignIn">) {
@@ -95,7 +124,9 @@ function SignInScreen({
       onCreateAccount={() => navigation.navigate("CreateAccount")}
       onSignIn={(user) => {
         login(user);
-        navigation.navigate("MyTabs", { screen: "Home" });
+
+        // Return to the previous screen (Checkout)
+        navigation.goBack();
       }}
     />
   );
@@ -108,10 +139,12 @@ function CreateAccountScreen({
 
   return (
     <CreateAccount
-      onSignIn={() => navigation.navigate("SignIn")}
+      onSignIn={() => navigation.goBack()}
       onCreateAccount={(user) => {
         login(user);
-        navigation.navigate("MyTabs", { screen: "Home" });
+
+        // Go back past SignIn to Checkout
+        navigation.pop(2);
       }}
     />
   );
@@ -143,7 +176,10 @@ export default function MainStackNavigator() {
         screenOptions={{ headerShown: false }}
       >
         <Stack.Screen name="MyTabs" component={BottomTapsNavigator} />
-        <Stack.Screen name="RestaurantDetails" component={RestaurantDetailsScreen} />
+        <Stack.Screen
+          name="RestaurantDetails"
+          component={RestaurantDetailsScreen}
+        />
         <Stack.Screen name="Checkout" component={CheckoutScreen} />
         <Stack.Screen name="OrderStatus" component={OrderStatusScreen} />
         <Stack.Screen name="SignIn" component={SignInScreen} />
