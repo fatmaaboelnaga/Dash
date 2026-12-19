@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { s } from "react-native-size-matters";
+import { useAuthContext } from "../context/AppContexts";
 
 import restaurants from "../data/restaurants.json";
 
@@ -43,9 +44,12 @@ const Checkout = ({
   onPlaceOrder,
   onSignIn,
 }: CheckoutProps) => {
+  const { user } = useAuthContext();
   const [tip, setTip] = useState(3);
   const [payment, setPayment] = useState("Visa");
-  const [address, setAddress] = useState("221 Harbor St, Apt 4B");
+  const [address, setAddress] = useState(
+    user?.deliveryAddress || ""
+  );
   const [instructions, setInstructions] = useState("");
 
   const subtotal = items.reduce(
@@ -77,6 +81,7 @@ const Checkout = ({
       icon: "cash-outline" as const,
     },
   ];
+
 
   return (
     <View style={styles.container}>
