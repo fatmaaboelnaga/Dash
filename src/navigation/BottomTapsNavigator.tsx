@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   createBottomTabNavigator,
@@ -18,10 +19,14 @@ import Cart from "../pages/cart";
 import Orders from "../pages/orders";
 import BeforeLogin from "../pages/before login";
 
-import { useFavoritesContext, useCartContext } from "../context/AppContexts";
+import {
+  useFavoritesContext,
+  useCartContext,
+  useAuthContext,
+} from "../context/AppContexts";
+
 import { RootStackParamList, TabParamList } from "./type";
 import AfterLogin from "../pages/afterLogin";
-import { useAuthContext } from "../context/AppContexts";
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -40,7 +45,8 @@ function useOpenRestaurant() {
 function HomeScreen() {
   const navigation = useNavigation<TabNav>();
   const openRestaurant = useOpenRestaurant();
-  const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
+  const { favoriteRestaurantIds, toggleFavorite } =
+    useFavoritesContext();
 
   return (
     <Home
@@ -68,7 +74,8 @@ function SearchScreen({
   route,
 }: BottomTabScreenProps<TabParamList, "Search">) {
   const openRestaurant = useOpenRestaurant();
-  const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
+  const { favoriteRestaurantIds, toggleFavorite } =
+    useFavoritesContext();
 
   return (
     <Search
@@ -85,7 +92,9 @@ function SearchScreen({
 function CartScreen({
   navigation,
 }: BottomTabScreenProps<TabParamList, "Cart">) {
-  return <Cart browserestaurant={() => navigation.navigate("Home")} />;
+  return (
+    <Cart browserestaurant={() => navigation.navigate("Home")} />
+  );
 }
 
 function OrdersScreen() {
@@ -101,10 +110,10 @@ function OrdersScreen() {
   );
 }
 
-
 function AccountScreen() {
   const openRestaurant = useOpenRestaurant();
-  const { favoriteRestaurantIds, toggleFavorite } = useFavoritesContext();
+  const { favoriteRestaurantIds, toggleFavorite } =
+    useFavoritesContext();
   const { isLoggedIn } = useAuthContext();
 
   return isLoggedIn ? (
@@ -117,6 +126,7 @@ function AccountScreen() {
     <BeforeLogin />
   );
 }
+
 const icon =
   (name: React.ComponentProps<typeof Ionicons>["name"]) =>
   ({ color }: { color: string }) => (
@@ -125,6 +135,14 @@ const icon =
 
 export default function BottomTapsNavigator() {
   const insets = useSafeAreaInsets();
+
+  // Get current cart items
+  const { cartItems } = useCartContext();
+
+  // Get parent Stack navigation
+  const navigation = useNavigation<
+    StackNavigationProp<RootStackParamList>
+  >();
 
   return (
     <Tab.Navigator
@@ -160,6 +178,14 @@ export default function BottomTapsNavigator() {
         name="Cart"
         component={CartScreen}
         options={{ tabBarIcon: icon("cart-outline") }}
+        listeners={{
+          tabPress: (e) => {
+            if (cartItems.length > 0) {
+              e.preventDefault();
+              navigation.navigate("Checkout");
+            }
+          },
+        }}
       />
 
       <Tab.Screen

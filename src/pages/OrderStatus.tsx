@@ -18,11 +18,22 @@ import Feather from "@expo/vector-icons/Feather";
 
 type OrderStatusProps = {
   onBack: () => void;
+  estimatedArrival?: string;
 };
 
-const OrderStatus = ({ onBack }: OrderStatusProps) => {
+const OrderStatus = ({
+  onBack,
+  estimatedArrival,
+}: OrderStatusProps) => {
   const orderNum = "#DSZABTGY";
-  const orderTime = "8:33 PM";
+
+  // Use the estimated arrival time from the actual order
+  const orderTime =
+    estimatedArrival ??
+    new Date(Date.now() + 30 * 60 * 1000).toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+    });
 
   const steps = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }];
 
@@ -359,7 +370,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#f4f1f7",
   },
 
-  // First
   cont2: {
     padding: s(20),
     paddingTop: 0,
@@ -405,7 +415,6 @@ const styles = StyleSheet.create({
     marginBottom: s(17),
   },
 
-  // Second
   step: {
     width: "23%",
     height: vs(5),
@@ -473,7 +482,6 @@ const styles = StyleSheet.create({
     height: s(23),
   },
 
-  // Third
   delivery: {
     width: "100%",
     height: vs(65),
@@ -504,7 +512,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  // Fourth
   orderCont: {
     width: "100%",
     height: s(200),

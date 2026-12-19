@@ -149,9 +149,14 @@ function CreateAccountScreen({
 function OrderStatusScreen({
   navigation,
 }: StackScreenProps<RootStackParamList, "OrderStatus">) {
+  const { orders } = useCartContext();
+
+  const latestOrder = orders[0];
+
   return (
     <OrderStatus
       onBack={() => navigation.navigate("MyTabs", { screen: "Home" })}
+      estimatedArrival={latestOrder?.estimatedTime}
     />
   );
 }
