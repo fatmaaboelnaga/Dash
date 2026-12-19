@@ -18,7 +18,7 @@ import Cart from "../pages/cart";
 import Orders from "../pages/orders";
 import BeforeLogin from "../pages/before login";
 
-import { useFavoritesContext } from "../context/AppContexts";
+import { useFavoritesContext, useCartContext } from "../context/AppContexts";
 import { RootStackParamList, TabParamList } from "./type";
 import AfterLogin from "../pages/afterLogin";
 import { useAuthContext } from "../context/AppContexts";
@@ -88,10 +88,17 @@ function CartScreen({
   return <Cart browserestaurant={() => navigation.navigate("Home")} />;
 }
 
-function OrdersScreen({
-  navigation,
-}: BottomTabScreenProps<TabParamList, "Orders">) {
-  return <Orders orderSomething={() => navigation.navigate("Home")} />;
+function OrdersScreen() {
+  const navigation = useNavigation<TabNav>();
+  const { orders } = useCartContext();
+
+  return (
+    <Orders
+      orders={orders}
+      orderSomething={() => navigation.navigate("Home")}
+      onSelectOrder={() => navigation.navigate("OrderStatus")}
+    />
+  );
 }
 
 
