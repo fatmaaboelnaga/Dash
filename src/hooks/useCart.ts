@@ -1,11 +1,14 @@
 import { useState } from "react";
 import restaurants from "../data/restaurants.json";
+import type { Order } from "../pages/orders"; 
 
 export default function useCart() {
   const [itemCounts, setItemCounts] = useState<Record<string, number>>({});
   const [cartRestaurantId, setCartRestaurantId] = useState<string | null>(null);
   const [pending, setPending] =
     useState<{ itemId: string; restaurantId: string } | null>(null);
+
+  const [orders, setOrders] = useState<Order[]>([]);
 
   const cartRestaurant = restaurants.find((r) => r.id === cartRestaurantId);
   const pendingRestaurant =
@@ -56,6 +59,30 @@ export default function useCart() {
   const increaseCartItem = (itemId: string) =>
     setItemCounts((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
 
+  const placeOrder = () => {
+    if (!cartRestaurant||cartItems.length === 0) return; 
+    const itemsCount = cartItems.reduce(
+      (sum, item) => sum + item.quantity,0
+    ); 
+    const itemsTotal = cartItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,0
+    ); 
+    const totalPrice = itemsTotal + (cartRestaurant.deliveryFee || 0);
+
+    const newOrder: Order = {
+      id: Date.now().toString(),
+      restaurantName: cartRestaurant.name, 
+      restaurantImage: cartRestaurant.image, 
+      itemsCount, 
+      totalPrice, 
+      status: "Delivered", 
+    }; 
+
+    setOrders((prev) => [newOrder, ...prev]);
+    setItemCounts({});
+    setCartRestaurantId(null); 
+  };
+
   return {
     itemCounts,
     cartRestaurantId,
@@ -63,10 +90,12 @@ export default function useCart() {
     pendingRestaurant,
     showCartModal,
     cartItems,
+    orders,
     handleAddItem,
     handleStartNewCart,
     handleKeepCurrentCart,
     removeItem,
     increaseCartItem,
+    placeOrder, 
   };
 }
